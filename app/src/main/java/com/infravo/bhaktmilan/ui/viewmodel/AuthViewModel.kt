@@ -29,6 +29,53 @@ class AuthViewModel @Inject constructor(
     val uiState: StateFlow<AuthUiState> =
         _uiState.asStateFlow()
 
+
+// ==========================================
+// RESEND OTP
+// ==========================================
+
+    fun resendOtp(mobile: String) {
+
+        if (mobile.length != 10) {
+            _uiState.value = _uiState.value.copy(
+                error = "Enter a valid mobile number."
+            )
+            return
+        }
+
+        if (_uiState.value.isResendingOtp) return
+
+        viewModelScope.launch {
+
+            _uiState.value = _uiState.value.copy(
+                isResendingOtp = true,
+                error = null
+            )
+
+            when (val result = repository.sendOtp(mobile)) {
+
+                is NetworkResult.Success -> {
+                    _uiState.value = _uiState.value.copy(
+                        isResendingOtp = false,
+                        otpSent = true,
+                        resendSuccessCount =
+                            _uiState.value.resendSuccessCount + 1
+                    )
+                }
+
+                is NetworkResult.Error -> {
+                    _uiState.value = _uiState.value.copy(
+                        isResendingOtp = false,
+                        error = result.message
+                    )
+                }
+
+                is NetworkResult.Loading -> Unit
+            }
+        }
+    }
+
+
     // ==========================================
     // SEND OTP
     // ==========================================
@@ -242,7 +289,9 @@ class AuthViewModel @Inject constructor(
 
             otpSent = false,
 
-            loginSuccess = false
+            loginSuccess = false,
+
+            isResendingOtp = false
 
         )
 

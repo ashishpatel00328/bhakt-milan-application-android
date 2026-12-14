@@ -3,7 +3,6 @@ package com.infravo.bhaktmilan.ui.screens.premium
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,104 +12,56 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.infravo.bhaktmilan.R
 
+/** Intro block only. Deliberately contains no top toolbar or right-side artwork. */
 @Composable
-fun PremiumHeroCard(
-    modifier: Modifier = Modifier
-) {
-    Log.d("PremiumHeroCard", "Rendering premium hero card")
+fun PremiumHeroCard(modifier: Modifier = Modifier) {
+    Log.d("PremiumHeroCard", "Rendering compact premium introduction")
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(24.dp)
-            )
-            .padding(22.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(colorResource(R.color.bhaktmilan_cream))
+            .padding(horizontal = 18.dp, vertical = 17.dp),
+        verticalArrangement = Arrangement.Center
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(16.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = "Premium",
-                        modifier = Modifier.size(30.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                Icon(
-                    imageVector = Icons.Default.Favorite,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Text(
-                text = "Find Your Perfect Match",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+            Icon(
+                imageVector = Icons.Filled.EmojiEvents,
+                contentDescription = null,
+                tint = colorResource(R.color.bhaktmilan_gold),
+                modifier = Modifier.size(27.dp)
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
             Text(
-                text = "Upgrade to Premium and unlock more opportunities to connect with like-minded devotees.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(
-                    alpha = 0.8f
-                )
+                text = "Premium Membership",
+                color = colorResource(R.color.bhaktmilan_burgundy),
+                fontSize = 23.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.ExtraBold
             )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-
-                Spacer(modifier = Modifier.size(6.dp))
-
-                Text(
-                    text = "Premium matchmaking experience",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
         }
+        Spacer(Modifier.height(7.dp))
+        Text(
+            text = "Unlock the best of BhaktMilan and find your perfect match faster.",
+            color = colorResource(R.color.bhaktmilan_text),
+            fontSize = 14.sp,
+            lineHeight = 20.sp
+        )
     }
 }

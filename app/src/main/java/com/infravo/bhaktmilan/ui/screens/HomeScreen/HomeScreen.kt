@@ -1,6 +1,7 @@
 package com.infravo.bhaktmilan.ui.screens.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,7 +30,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Search
@@ -55,8 +55,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,18 +70,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import com.infravo.bhaktmilan.R
 import com.infravo.bhaktmilan.data.remote.response.OnlineStatusResponse
 import com.infravo.bhaktmilan.ui.model.ProfileListUiModel
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.DividerColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGoldDark
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
 import com.infravo.bhaktmilan.ui.viewmodel.InteractionViewModel
 import com.infravo.bhaktmilan.ui.viewmodel.ProfileViewModel
 import com.infravo.bhaktmilan.ui.viewmodel.PresenceViewModel
@@ -106,6 +98,7 @@ fun HomeScreen(
     val liveStatuses by presenceViewModel.statuses.collectAsState()
 
     val profileViewModel: ProfileViewModel = hiltViewModel()
+    val profileUiState by profileViewModel.uiState.collectAsState()
     val apiFallbackStatuses by profileViewModel.onlineStatuses.collectAsState()
     val isLoadingMore by profileViewModel.isLoadingMore.collectAsState()
 
@@ -209,8 +202,19 @@ fun HomeScreen(
         mutableStateOf("")
     }
 
-    var selectedFilter by remember {
-        mutableStateOf(HomeQuickFilter.ALL)
+    // Gender is a single-select filter. Null means backend default gender.
+    // New and Online are independent toggles and can be combined with gender.
+    val selectedGender = profileUiState.selectedGender
+    val isNewSelected = profileUiState.isNewSelected
+    val isOnlineSelected = profileUiState.isActiveNowSelected
+
+    // A filter reload starts a new result set; keep the grid at its beginning.
+    LaunchedEffect(
+        profileUiState.selectedGender,
+        profileUiState.isNewSelected,
+        profileUiState.isActiveNowSelected
+    ) {
+        gridState.scrollToItem(0)
     }
 
     // Search is intentionally limited to Sampradaya only.
@@ -255,7 +259,7 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
 
         // =========================================================
@@ -265,77 +269,73 @@ fun HomeScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 16.dp),
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-//            Box(
-//                modifier = Modifier
-//                    .size(48.dp)
-//                    .clip(RoundedCornerShape(17.dp))
-//                    .background(BhaktMaroon),
-//                contentAlignment = Alignment.Center
-//            ) {
-//                // Keep a built-in Material icon so no new image asset is required.
-//                Icon(
-//                    imageVector = Icons.Outlined.FavoriteBorder,
-//                    contentDescription = "Bhakt Milan logo",
-//                      tint = Color(0xFFF6DDD7),
-//                    modifier = Modifier.size(25.dp)
-//                )
-//            }
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colorResource(R.color.bhaktmilan_surface))
+                    .border(
+                        1.dp,
+                        colorResource(R.color.bhaktmilan_border),
+                        RoundedCornerShape(16.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = "BhaktMilan logo",
+                    modifier = Modifier.size(40.dp),
+                    contentScale = ContentScale.Fit
+                )
+            }
 
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(11.dp))
 
-//            Column(modifier = Modifier.weight(1f)) {
-//                Text(
-//                    text = "Bhakt Milan",
-//                    color = Color(0xFF2A1218),
-//                    fontFamily = FontFamily.Serif,
-//                    fontSize = 23.sp,
-//                    fontWeight = FontWeight.Bold,
-//                    letterSpacing = (-0.5).sp,
-//                    maxLines = 1
-//                )
-//                Spacer(Modifier.height(2.dp))
-//                Text(
-//                    text = "Devotion meets destiny",
-//                    color = Color(0xFF80636A),
-//                    fontSize = 12.sp,
-//                    fontWeight = FontWeight.Normal,
-//                    maxLines = 1
-//                )
-//            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "BhaktMilan",
+                    color = colorResource(R.color.bhaktmilan_burgundy),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.4).sp,
+                    maxLines = 1
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Devotion meets destiny",
+                    color = colorResource(R.color.bhaktmilan_text_secondary),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
-//            Box(
-//                modifier = Modifier
-//                    .size(44.dp)
-//                    .shadow(6.dp, CircleShape)
-//                    .clip(CircleShape)
-//                    .background(Color.White)
-//                    .clickable(
-//                        interactionSource = remember { MutableInteractionSource() },
-//                        indication = null
-//                    ) { onNotificationClick() },
-//                contentAlignment = Alignment.Center
-//            ) {
-//                Icon(
-//                    imageVector = Icons.Outlined.NotificationsNone,
-//                    contentDescription = "Notifications",
-//                    tint = Color(0xFF2A1218),
-//                    modifier = Modifier.size(22.dp)
-//                )
-//                Box(
-//                    modifier = Modifier
-//                        .align(Alignment.TopEnd)
-//                        .padding(top = 9.dp, end = 8.dp)
-//                        .size(8.dp)
-//                        .clip(CircleShape)
-//                        .background(Color(0xFFC23B63))
-//                )
-//            }
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(colorResource(R.color.bhaktmilan_surface))
+                    .border(1.dp, colorResource(R.color.bhaktmilan_border), CircleShape)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onNotificationClick
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.NotificationsNone,
+                    contentDescription = "Notifications",
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
+                    modifier = Modifier.size(23.dp)
+                )
+            }
         }
 
-//        Spacer(Modifier.height(17.dp))
 
         // =========================================================
         // SAMPRADAYA-ONLY SEARCH + FILTER ACTION
@@ -352,16 +352,17 @@ fun HomeScreen(
                 modifier = Modifier
                     .weight(1f)
                     .height(52.dp)
-                    .shadow(7.dp, RoundedCornerShape(40.dp))
-                    .clip(RoundedCornerShape(40.dp))
-                    .background(Color.White)
+                    .shadow(2.dp, RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(colorResource(R.color.bhaktmilan_surface))
+                    .border(1.dp, colorResource(R.color.bhaktmilan_border), RoundedCornerShape(18.dp))
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Search,
                     contentDescription = "Search Sampradaya",
-                    tint = BhaktMaroon,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
                     modifier = Modifier.size(22.dp)
                 )
 
@@ -371,7 +372,7 @@ fun HomeScreen(
                     if (searchQuery.isEmpty()) {
                         Text(
                             text = "Search by Sampradaya",
-                            color = Color(0xFF80636A),
+                            color = colorResource(R.color.bhaktmilan_text_muted),
                             fontSize = 15.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -384,72 +385,140 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         textStyle = TextStyle(
-                            color = Color(0xFF2A1218),
+                            color = colorResource(R.color.bhaktmilan_text),
                             fontSize = 14.sp
                         ),
                         cursorBrush = Brush.verticalGradient(
-                            colors = listOf(BhaktMaroon, BhaktMaroon)
+                            colors = listOf(colorResource(R.color.bhaktmilan_burgundy), colorResource(R.color.bhaktmilan_burgundy))
                         )
                     )
                 }
             }
 
-//            Box(
-//                modifier = Modifier
-//                    .size(52.dp)
-//                    .clip(CircleShape)
-//                    .background(BhaktMaroon)
-//                    .clickable(
-//                        indication = null,
-//                        interactionSource = remember { MutableInteractionSource() }
-//                    ) { onFilterClick() },
-//                contentAlignment = Alignment.Center
-//            ) {
-//                Icon(
-//                    imageVector = Icons.Outlined.FilterList,
-//                    contentDescription = "Filters",
-//                    tint = Color.White,
-//                    modifier = Modifier.size(23.dp)
-//                )
-//            }
         }
 
         Spacer(Modifier.height(14.dp))
 
         // =========================================================
-        // QUICK FILTER CHIPS
+        // GENDER FILTERS
         // =========================================================
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             HomeFilterChip(
                 text = "All",
-                selected = selectedFilter == HomeQuickFilter.ALL,
-                onClick = { selectedFilter = HomeQuickFilter.ALL }
+                selected = selectedGender == "all",
+                onClick = {
+                    profileViewModel.applyFilters(
+                        gender = "all",
+                        new = isNewSelected,
+                        activeNow = isOnlineSelected
+                    )
+                }
+            )
+            HomeFilterChip(
+                text = "For you",
+                selected = selectedGender == null,
+                onClick = {
+                    profileViewModel.applyFilters(
+                        gender = null,
+                        new = isNewSelected,
+                        activeNow = isOnlineSelected
+                    )
+                }
             )
             HomeFilterChip(
                 text = "New",
-                selected = selectedFilter == HomeQuickFilter.NEW,
-                onClick = { selectedFilter = HomeQuickFilter.NEW }
+                selected = isNewSelected,
+                onClick = {
+                    profileViewModel.applyFilters(
+                        gender = selectedGender,
+                        new = !isNewSelected,
+                        activeNow = isOnlineSelected
+                    )
+                }
             )
             HomeFilterChip(
                 text = "Online",
-                selected = selectedFilter == HomeQuickFilter.ACTIVE_NOW,
-                onClick = { selectedFilter = HomeQuickFilter.ACTIVE_NOW },
+                selected = isOnlineSelected,
+                onClick = {
+                    profileViewModel.applyFilters(
+                        gender = selectedGender,
+                        new = isNewSelected,
+                        activeNow = !isOnlineSelected
+                    )
+                },
                 showOnlineDot = true
             )
-            HomeFilterChip(
-                text = "Nearby",
-                selected = false,
-                onClick = { onFilterClick() },
-                showLocationIcon = true
-            )
+//            HomeFilterChip(
+//                text = "Male",
+//                selected = selectedGender == "male",
+//                onClick = {
+//                    profileViewModel.applyFilters(
+//                        gender = "male",
+//                        new = isNewSelected,
+//                        activeNow = isOnlineSelected
+//                    )
+//                }
+//            )
+//            HomeFilterChip(
+//                text = "Female",
+//                selected = selectedGender == "female",
+//                onClick = {
+//                    profileViewModel.applyFilters(
+//                        gender = "female",
+//                        new = isNewSelected,
+//                        activeNow = isOnlineSelected
+//                    )
+//                }
+//            )
         }
+
+//        Spacer(Modifier.height(10.dp))
+
+        // New and Online are independent filters; either or both can be active.
+//        Row(
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(horizontal = 20.dp),
+//            horizontalArrangement = Arrangement.spacedBy(8.dp),
+//            verticalAlignment = Alignment.CenterVertically
+//        ) {
+//            HomeFilterChip(
+//                text = "New",
+//                selected = isNewSelected,
+//                onClick = {
+//                    profileViewModel.applyFilters(
+//                        gender = selectedGender,
+//                        new = !isNewSelected,
+//                        activeNow = isOnlineSelected
+//                    )
+//                }
+//            )
+//            HomeFilterChip(
+//                text = "Online",
+//                selected = isOnlineSelected,
+//                onClick = {
+//                    profileViewModel.applyFilters(
+//                        gender = selectedGender,
+//                        new = isNewSelected,
+//                        activeNow = !isOnlineSelected
+//                    )
+//                },
+//                showOnlineDot = true
+//            )
+//            HomeFilterChip(
+//                text = "Nearby",
+//                selected = false,
+//                onClick = { onFilterClick() },
+//                showLocationIcon = true
+//            )
+//        }
 
         Spacer(Modifier.height(18.dp))
 
@@ -465,8 +534,7 @@ fun HomeScreen(
         ) {
             Text(
                 text = "Recommended for you",
-                color = Color(0xFF2A1218),
-                fontFamily = FontFamily.Serif,
+                color = colorResource(R.color.bhaktmilan_text),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -474,13 +542,13 @@ fun HomeScreen(
                 modifier = Modifier.weight(1f)
             )
 
-            Text(
-                text = "See All",
-                color = BhaktMaroon,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.clickable { onFilterClick() }
-            )
+//            Text(
+//                text = "See All",
+//                color = colorResource(R.color.bhaktmilan_burgundy),
+//                fontSize = 12.sp,
+//                fontWeight = FontWeight.SemiBold,
+//                modifier = Modifier.clickable { onFilterClick() }
+//            )
         }
 
         Spacer(Modifier.height(12.dp))
@@ -489,12 +557,17 @@ fun HomeScreen(
         // PROFILE LIST
         // =========================================================
 
-        if (filteredProfiles.isEmpty()) {
-
+        if (filteredProfiles.isEmpty() && profileUiState.isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = colorResource(R.color.bhaktmilan_burgundy))
+            }
+        } else if (filteredProfiles.isEmpty()) {
             EmptyProfilesState(
                 searchQuery = searchQuery
             )
-
         } else {
 
             LazyVerticalGrid(
@@ -599,7 +672,7 @@ fun HomeScreen(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(26.dp),
                                 strokeWidth = 2.dp,
-                                color = BhaktMaroon
+                                color = colorResource(R.color.bhaktmilan_burgundy)
                             )
                         }
                     }
@@ -607,17 +680,6 @@ fun HomeScreen(
             }
         }
     }
-}
-
-
-// =============================================================
-// QUICK FILTER TYPE
-// =============================================================
-
-private enum class HomeQuickFilter {
-    ALL,
-    NEW,
-    ACTIVE_NOW
 }
 
 
@@ -636,10 +698,10 @@ private fun HomeFilterChip(
     Row(
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (selected) BhaktMaroon else Color.White)
+            .background(if (selected) colorResource(R.color.bhaktmilan_burgundy) else colorResource(R.color.bhaktmilan_surface))
             .border(
                 width = 1.dp,
-                color = if (selected) BhaktMaroon else Color(0xFFEBD6C9),
+                color = if (selected) colorResource(R.color.bhaktmilan_burgundy) else colorResource(R.color.bhaktmilan_border),
                 shape = CircleShape
             )
             .clickable(
@@ -663,13 +725,13 @@ private fun HomeFilterChip(
             Icon(
                 imageVector = Icons.Outlined.LocationOn,
                 contentDescription = null,
-                tint = if (selected) Color.White else Color(0xFF2A1218),
+                tint = if (selected) Color.White else colorResource(R.color.bhaktmilan_text),
                 modifier = Modifier.size(17.dp)
             )
         }
         Text(
             text = text,
-            color = if (selected) Color.White else Color(0xFF2A1218),
+            color = if (selected) Color.White else colorResource(R.color.bhaktmilan_text),
             fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1
@@ -695,10 +757,10 @@ private fun ProfileCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(0.78f)
-            .shadow(4.dp, RoundedCornerShape(26.dp))
-            .clip(RoundedCornerShape(26.dp))
-            .background(Color(0xFF3F0A1A))
+            .aspectRatio(0.76f)
+            .shadow(5.dp, RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(22.dp))
+            .background(colorResource(R.color.bhaktmilan_burgundy_dark))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -716,13 +778,13 @@ private fun ProfileCard(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(BhaktMaroonLight),
+                    .background(colorResource(R.color.bhaktmilan_cream)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.FavoriteBorder,
                     contentDescription = null,
-                    tint = BhaktMaroon,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
                     modifier = Modifier.size(42.dp)
                 )
             }
@@ -738,7 +800,7 @@ private fun ProfileCard(
                             0.0f to Color.Transparent,
                             0.38f to Color.Transparent,
                             0.64f to Color(0x330F0308),
-                            1.0f to Color(0xF03F0A1A)
+                            1.0f to colorResource(R.color.bhaktmilan_burgundy_dark).copy(alpha = 0.94f)
                         )
                     )
                 )
@@ -809,7 +871,7 @@ private fun ProfileCard(
                 .size(34.dp)
                 .shadow(3.dp, CircleShape)
                 .clip(CircleShape)
-                .background(Color(0xFFFDF9F7))
+                .background(colorResource(R.color.bhaktmilan_surface))
                 .clickable(
                     enabled = !isShortlistActionLoading,
                     interactionSource = remember { MutableInteractionSource() },
@@ -822,7 +884,7 @@ private fun ProfileCard(
                 CircularProgressIndicator(
                     modifier = Modifier.size(14.dp),
                     strokeWidth = 2.dp,
-                    color = BhaktMaroon
+                    color = colorResource(R.color.bhaktmilan_burgundy)
                 )
             } else {
                 Icon(
@@ -863,7 +925,7 @@ private fun ProfileCard(
             ) {
                 Text(
                     text = buildAgeLocationText(profile),
-                    color = Color(0xFFF9EDEA),
+                    color = colorResource(R.color.bhaktmilan_cream),
                     fontSize = 11.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -876,7 +938,7 @@ private fun ProfileCard(
                     } else {
                         profile.sampradaya
                     },
-                    color = Color(0xFFF6C9D5),
+                    color = colorResource(R.color.bhaktmilan_gold_soft),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -895,21 +957,21 @@ private fun ProfileCard(
                     .height(37.dp),
                 shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = BhaktMaroon
+                    containerColor = colorResource(R.color.bhaktmilan_surface),
+                    contentColor = colorResource(R.color.bhaktmilan_burgundy)
                 ),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.FavoriteBorder,
                     contentDescription = "Send Interest",
-                    tint = BhaktMaroon,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
                     modifier = Modifier.size(15.dp)
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(
                     text = "Interest",
-                    color = BhaktMaroon,
+                    color = colorResource(R.color.bhaktmilan_burgundy),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -976,7 +1038,7 @@ private fun EmptyProfilesState(
                         RoundedCornerShape(20.dp)
                     )
                     .background(
-                        BhaktMaroonLight
+                        colorResource(R.color.bhaktmilan_cream)
                     ),
                 contentAlignment =
                     Alignment.Center
@@ -986,7 +1048,7 @@ private fun EmptyProfilesState(
                     imageVector =
                         Icons.Outlined.FavoriteBorder,
                     contentDescription = null,
-                    tint = BhaktMaroon,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
                     modifier =
                         Modifier.size(30.dp)
                 )
@@ -998,7 +1060,7 @@ private fun EmptyProfilesState(
 
             Text(
                 text = "No profiles found",
-                color = TextPrimary,
+                color = colorResource(R.color.bhaktmilan_text),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -1014,7 +1076,7 @@ private fun EmptyProfilesState(
                     } else {
                         "Try searching for a different Sampradaya."
                     },
-                color = TextSecondary,
+                color = colorResource(R.color.bhaktmilan_text_secondary),
                 fontSize = 13.sp,
                 maxLines = 2,
                 overflow =

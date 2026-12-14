@@ -22,10 +22,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ReportProblem
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.SupportAgent
@@ -37,24 +36,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import com.infravo.bhaktmilan.R
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonDark
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.DividerColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.PremiumGoldLight
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
-
 @Composable
 fun HelpSupportScreen(
     onBack: () -> Unit,
@@ -64,92 +54,60 @@ fun HelpSupportScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
-
-        // =========================================================
-        // TOP BAR
-        // =========================================================
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 10.dp,
-                    vertical = 8.dp
-                ),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.size(42.dp)
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(colorResource(R.color.bhaktmilan_surface))
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = "Back",
-                    tint = TextPrimary
+                    tint = colorResource(R.color.bhaktmilan_burgundy_dark)
                 )
             }
 
-            Column(
-                modifier = Modifier.padding(start = 2.dp)
-            ) {
-
+            Column(modifier = Modifier.padding(start = 12.dp)) {
                 Text(
                     text = "Help & Support",
-                    color = TextPrimary,
+                    color = colorResource(R.color.bhaktmilan_text),
                     fontSize = 21.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
-
                 Text(
                     text = "We're here to help",
-                    color = TextMuted,
+                    color = colorResource(R.color.bhaktmilan_text_muted),
                     fontSize = 12.sp
                 )
             }
         }
 
-        // =========================================================
-        // CONTENT
-        // =========================================================
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(
-                    rememberScrollState()
-                )
-                .padding(
-                    horizontal = 16.dp,
-                    vertical = 8.dp
-                )
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp)
                 .padding(bottom = 30.dp)
         ) {
-
-            // =====================================================
-            // HERO
-            // =====================================================
-
             SupportHeroCard()
 
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
-
-            // =====================================================
-            // QUICK HELP
-            // =====================================================
+            Spacer(Modifier.height(24.dp))
 
             SectionHeading(
                 title = "How can we help?",
-                subtitle = "Find guidance for your Bhakt Milan experience"
+                subtitle = "Choose the support you need"
             )
 
-            Spacer(
-                modifier = Modifier.height(10.dp)
-            )
+            Spacer(Modifier.height(12.dp))
 
             HelpOptionCard(
                 icon = Icons.Outlined.HelpOutline,
@@ -158,76 +116,50 @@ fun HelpSupportScreen(
                 onClick = {}
             )
 
-            Spacer(
-                modifier = Modifier.height(10.dp)
-            )
+            Spacer(Modifier.height(10.dp))
 
             HelpOptionCard(
                 icon = Icons.Outlined.Security,
                 title = "Safety & Privacy",
-                description = "Learn about keeping your profile and conversations safe.",
+                description = "Learn how to keep your profile and conversations safe.",
                 onClick = {}
             )
 
-            Spacer(
-                modifier = Modifier.height(10.dp)
-            )
+            Spacer(Modifier.height(10.dp))
 
             HelpOptionCard(
                 icon = Icons.Outlined.ReportProblem,
                 title = "Report a Problem",
-                description = "Tell us about an issue or something that needs attention.",
+                description = "Tell us about an issue that needs our attention.",
                 onClick = onReportProblem
             )
 
-            Spacer(
-                modifier = Modifier.height(18.dp)
-            )
+            Spacer(Modifier.height(20.dp))
 
-            // =====================================================
-            // CONTACT SUPPORT
-            // =====================================================
+            SupportContactCard(onClick = onContactSupport)
 
-            SupportContactCard(
-                onClick = onContactSupport
-            )
-
-            Spacer(
-                modifier = Modifier.height(18.dp)
-            )
-
-            // =====================================================
-            // COMMUNITY MESSAGE
-            // =====================================================
+            Spacer(Modifier.height(14.dp))
 
             CommunityMessageCard()
 
-            Spacer(
-                modifier = Modifier.height(18.dp)
-            )
-
-            // =====================================================
-            // FOOTER
-            // =====================================================
+            Spacer(Modifier.height(22.dp))
 
             Text(
                 text = "Bhakt Milan",
-                color = BhaktMaroonDark,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = colorResource(R.color.bhaktmilan_burgundy_dark),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Serif,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
 
-            Spacer(
-                modifier = Modifier.height(4.dp)
-            )
+            Spacer(Modifier.height(4.dp))
 
             Text(
                 text = "Helping you connect with confidence.",
-                color = TextMuted,
-                fontSize = 10.sp,
+                color = colorResource(R.color.bhaktmilan_text_muted),
+                fontSize = 11.sp,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
@@ -235,413 +167,335 @@ fun HelpSupportScreen(
     }
 }
 
-// =================================================================
-// SUPPORT HERO
-// =================================================================
-
 @Composable
 private fun SupportHeroCard() {
-
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp),
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_burgundy_dark)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 22.dp,
-                    vertical = 24.dp
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
+        Box(modifier = Modifier.fillMaxWidth()) {
             Box(
                 modifier = Modifier
-                    .size(70.dp)
-                    .clip(CircleShape)
+                    .size(138.dp)
+                    .align(Alignment.TopEnd)
                     .background(
-                        BhaktMaroonLight
-                    ),
-                contentAlignment = Alignment.Center
+                        color = colorResource(R.color.bhaktmilan_burgundy).copy(alpha = 0.55f),
+                        shape = CircleShape
+                    )
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(66.dp)
+                        .clip(CircleShape)
+                        .background(colorResource(R.color.bhaktmilan_gold).copy(alpha = 0.17f))
+                        .border(1.dp, colorResource(R.color.bhaktmilan_gold).copy(alpha = 0.55f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.SupportAgent,
+                        contentDescription = null,
+                        tint = colorResource(R.color.bhaktmilan_gold),
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
 
-                Icon(
-                    imageVector = Icons.Outlined.SupportAgent,
-                    contentDescription = null,
-                    tint = BhaktMaroon,
-                    modifier = Modifier.size(34.dp)
+                Spacer(Modifier.height(15.dp))
+
+                Text(
+                    text = "We're here for you",
+                    color = colorResource(R.color.bhaktmilan_surface),
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.Serif
                 )
+
+                Spacer(Modifier.height(7.dp))
+
+                Text(
+                    text = "Every meaningful journey deserves a little support.",
+                    color = colorResource(R.color.bhaktmilan_surface).copy(alpha = 0.82f),
+                    fontSize = 12.sp,
+                    lineHeight = 19.sp,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(15.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        Modifier
+                            .width(24.dp)
+                            .height(1.dp)
+                            .background(colorResource(R.color.bhaktmilan_gold).copy(alpha = 0.8f))
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "WE'RE LISTENING",
+                        color = colorResource(R.color.bhaktmilan_gold),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        Modifier
+                            .width(24.dp)
+                            .height(1.dp)
+                            .background(colorResource(R.color.bhaktmilan_gold).copy(alpha = 0.8f))
+                    )
+                }
             }
-
-            Spacer(
-                modifier = Modifier.height(15.dp)
-            )
-
-            Text(
-                text = "We're here for you",
-                color = TextPrimary,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.SemiBold,
-                fontFamily = FontFamily.Serif
-            )
-
-            Spacer(
-                modifier = Modifier.height(7.dp)
-            )
-
-            Text(
-                text = "Every meaningful journey deserves a little support.",
-                color = TextSecondary,
-                fontSize = 13.sp,
-                lineHeight = 20.sp,
-                textAlign = TextAlign.Center
-            )
         }
     }
 }
-
-// =================================================================
-// SECTION HEADING
-// =================================================================
 
 @Composable
 private fun SectionHeading(
     title: String,
     subtitle: String
 ) {
-
-    Column(
-        modifier = Modifier.padding(
-            horizontal = 3.dp
-        )
-    ) {
-
+    Column(modifier = Modifier.padding(start = 2.dp)) {
         Text(
             text = title,
-            color = TextPrimary,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold
+            color = colorResource(R.color.bhaktmilan_text),
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold
         )
-
-        Spacer(
-            modifier = Modifier.height(3.dp)
-        )
-
+        Spacer(Modifier.height(4.dp))
         Text(
             text = subtitle,
-            color = TextMuted,
+            color = colorResource(R.color.bhaktmilan_text_muted),
             fontSize = 11.sp
         )
     }
 }
 
-// =================================================================
-// HELP OPTION
-// =================================================================
-
 @Composable
 private fun HelpOptionCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     title: String,
     description: String,
     onClick: () -> Unit
 ) {
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(
-                onClick = onClick
-            ),
+            .clickable(onClick = onClick)
+            .border(1.dp, colorResource(R.color.bhaktmilan_divider_soft).copy(alpha = 0.75f), RoundedCornerShape(18.dp)),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_surface)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 15.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(
-                        RoundedCornerShape(12.dp)
-                    )
-                    .background(
-                        BhaktMaroonLight
-                    ),
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(colorResource(R.color.bhaktmilan_cream)),
                 contentAlignment = Alignment.Center
             ) {
-
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = BhaktMaroon,
-                    modifier = Modifier.size(21.dp)
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
+                    modifier = Modifier.size(22.dp)
                 )
             }
 
-            Spacer(
-                modifier = Modifier.width(12.dp)
-            )
+            Spacer(Modifier.width(13.dp))
 
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = TextPrimary,
-                    fontSize = 14.sp,
+                    color = colorResource(R.color.bhaktmilan_text),
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                 )
-
-                Spacer(
-                    modifier = Modifier.height(3.dp)
-                )
-
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = description,
-                    color = TextSecondary,
+                    color = colorResource(R.color.bhaktmilan_text_secondary),
                     fontSize = 11.sp,
-                    lineHeight = 17.sp
+                    lineHeight = 16.sp
                 )
             }
+
+            Spacer(Modifier.width(7.dp))
+
+            Icon(
+                imageVector = Icons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = colorResource(R.color.bhaktmilan_gold),
+                modifier = Modifier.size(21.dp)
+            )
         }
     }
 }
-
-// =================================================================
-// CONTACT SUPPORT
-// =================================================================
 
 @Composable
 private fun SupportContactCard(
     onClick: () -> Unit
 ) {
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(
-                onClick = onClick
-            )
-            .border(
-                width = 1.dp,
-                color = PremiumGold.copy(
-                    alpha = 0.40f
-                ),
-                shape = RoundedCornerShape(20.dp)
-            ),
+            .clickable(onClick = onClick)
+            .border(1.dp, colorResource(R.color.bhaktmilan_gold).copy(alpha = 0.55f), RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = PremiumGoldLight
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_gold_soft)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(18.dp)
-        ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
-                        .clip(
-                            RoundedCornerShape(12.dp)
-                        )
-                        .background(
-                            SurfaceBackground
-                        ),
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(colorResource(R.color.bhaktmilan_surface)),
                     contentAlignment = Alignment.Center
                 ) {
-
                     Icon(
                         imageVector = Icons.Outlined.ChatBubbleOutline,
                         contentDescription = null,
-                        tint = PremiumGold,
+                        tint = colorResource(R.color.bhaktmilan_burgundy),
                         modifier = Modifier.size(22.dp)
                     )
                 }
 
-                Spacer(
-                    modifier = Modifier.width(12.dp)
-                )
+                Spacer(Modifier.width(12.dp))
 
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Need personal assistance?",
-                        color = TextPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold
+                        color = colorResource(R.color.bhaktmilan_text),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
                     )
-
-                    Spacer(
-                        modifier = Modifier.height(3.dp)
-                    )
-
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Reach out to our support team.",
-                        color = TextSecondary,
+                        text = "Our support team is ready to help.",
+                        color = colorResource(R.color.bhaktmilan_text_secondary),
                         fontSize = 11.sp
                     )
                 }
             }
 
-            Spacer(
-                modifier = Modifier.height(13.dp)
-            )
+            Spacer(Modifier.height(15.dp))
 
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colorResource(R.color.bhaktmilan_surface).copy(alpha = 0.78f))
+                    .padding(horizontal = 13.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-
                 Icon(
                     imageVector = Icons.Outlined.Email,
                     contentDescription = null,
-                    tint = BhaktMaroon,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
                     modifier = Modifier.size(17.dp)
                 )
-
-                Spacer(
-                    modifier = Modifier.width(8.dp)
-                )
-
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = "Contact Support",
-                    color = BhaktMaroon,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold
+                    color = colorResource(R.color.bhaktmilan_burgundy),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    imageVector = Icons.Outlined.ChevronRight,
+                    contentDescription = null,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
+                    modifier = Modifier.size(19.dp)
                 )
             }
         }
     }
 }
 
-// =================================================================
-// COMMUNITY MESSAGE
-// =================================================================
-
 @Composable
 private fun CommunityMessageCard() {
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_surface)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(18.dp)
-        ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
+        Column(modifier = Modifier.padding(17.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(42.dp)
-                        .clip(
-                            RoundedCornerShape(12.dp)
-                        )
-                        .background(
-                            BhaktMaroonLight
-                        ),
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(colorResource(R.color.bhaktmilan_cream)),
                     contentAlignment = Alignment.Center
                 ) {
-
                     Icon(
-                        imageVector = Icons.Outlined.FavoriteBorder,
+                        imageVector = Icons.Outlined.ChatBubbleOutline,
                         contentDescription = null,
-                        tint = BhaktMaroon,
-                        modifier = Modifier.size(21.dp)
+                        tint = colorResource(R.color.bhaktmilan_burgundy),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
-                Spacer(
-                    modifier = Modifier.width(12.dp)
-                )
+                Spacer(Modifier.width(11.dp))
 
                 Text(
                     text = "We're building this journey together.",
-                    color = TextPrimary,
-                    fontSize = 15.sp,
+                    color = colorResource(R.color.bhaktmilan_text),
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
 
-            Spacer(
-                modifier = Modifier.height(13.dp)
-            )
+            Spacer(Modifier.height(14.dp))
 
             androidx.compose.material3.HorizontalDivider(
-                color = DividerColor
+                color = colorResource(R.color.bhaktmilan_divider_soft).copy(alpha = 0.8f)
             )
 
-            Spacer(
-                modifier = Modifier.height(13.dp)
-            )
+            Spacer(Modifier.height(13.dp))
 
             Text(
                 text = "Your feedback helps us make Bhakt Milan a more welcoming, respectful and meaningful place for everyone.",
-                color = TextSecondary,
-                fontSize = 12.sp,
-                lineHeight = 19.sp
+                color = colorResource(R.color.bhaktmilan_text_secondary),
+                fontSize = 11.sp,
+                lineHeight = 18.sp
             )
 
-            Spacer(
-                modifier = Modifier.height(11.dp)
-            )
+            Spacer(Modifier.height(12.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Outlined.CheckCircle,
                     contentDescription = null,
-                    tint = BhaktMaroon,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
                     modifier = Modifier.size(16.dp)
                 )
-
-                Spacer(
-                    modifier = Modifier.width(7.dp)
-                )
-
+                Spacer(Modifier.width(7.dp))
                 Text(
                     text = "Your voice matters.",
-                    color = BhaktMaroon,
+                    color = colorResource(R.color.bhaktmilan_burgundy),
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
             }
         }

@@ -1,6 +1,7 @@
 package com.infravo.bhaktmilan.ui.screens.premium
 
 import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,69 +13,72 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.AllInclusive
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.infravo.bhaktmilan.R
 
 @Composable
-fun PremiumBenefitsCard(
-    modifier: Modifier = Modifier
-) {
-    Log.d("PremiumBenefitsCard", "Rendering premium benefits")
+fun PremiumBenefitsCard(modifier: Modifier = Modifier) {
+    Log.d("PremiumBenefitsCard", "Rendering four premium benefit tiles")
 
     val benefits = listOf(
-        "View more detailed profile information",
-        "Send unlimited interests",
-        "Get better profile visibility",
-        "Access premium matchmaking features"
+        BenefitItem("View\nContact Details", Icons.Filled.People, false),
+        BenefitItem("Send Unlimited\nInterests", Icons.Filled.AllInclusive, true),
+        BenefitItem("Get Priority\nin Search", Icons.Filled.Star, false),
+        BenefitItem("Higher Profile\nVisibility", Icons.Filled.Bolt, false)
     )
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 3.dp
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
+    Column(modifier = modifier.fillMaxWidth()) {
+        PremiumSectionTitle(text = "Premium Benefits")
+        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-
-            Text(
-                text = "Premium Benefits",
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = "Unlock more features and connect with more Bhakts.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            benefits.forEachIndexed { index, benefit ->
-
-                PremiumBenefitRow(
-                    text = benefit
-                )
-
-                if (index != benefits.lastIndex) {
-                    Spacer(modifier = Modifier.height(12.dp))
+            benefits.forEach { benefit ->
+                Card(
+                    modifier = Modifier.weight(1f).height(106.dp),
+                    shape = RoundedCornerShape(15.dp),
+                    border = BorderStroke(1.dp, colorResource(R.color.bhaktmilan_border)),
+                    colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_cream)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 11.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = benefit.icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(25.dp),
+                            tint = if (benefit.goldIcon) colorResource(R.color.bhaktmilan_burgundy)
+                            else colorResource(R.color.bhaktmilan_gold)
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = benefit.label,
+                            color = colorResource(R.color.bhaktmilan_text),
+                            fontSize = 10.sp,
+                            lineHeight = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }
@@ -82,37 +86,27 @@ fun PremiumBenefitsCard(
 }
 
 @Composable
-private fun PremiumBenefitRow(
-    text: String
-) {
+internal fun PremiumSectionTitle(text: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                shape = RoundedCornerShape(12.dp)
-            )
-            .padding(
-                horizontal = 12.dp,
-                vertical = 10.dp
-            ),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start
+        horizontalArrangement = Arrangement.Center
     ) {
-
-        Icon(
-            imageVector = Icons.Default.CheckCircle,
-            contentDescription = null,
-            modifier = Modifier.size(22.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
-
-        Spacer(modifier = Modifier.size(10.dp))
-
+        Spacer(Modifier.weight(1f).height(1.dp).background(colorResource(R.color.bhaktmilan_gold)))
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            modifier = Modifier.padding(horizontal = 12.dp),
+            color = colorResource(R.color.bhaktmilan_burgundy),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
         )
+        Spacer(Modifier.weight(1f).height(1.dp).background(colorResource(R.color.bhaktmilan_gold)))
     }
 }
+
+private data class BenefitItem(
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val goldIcon: Boolean
+)

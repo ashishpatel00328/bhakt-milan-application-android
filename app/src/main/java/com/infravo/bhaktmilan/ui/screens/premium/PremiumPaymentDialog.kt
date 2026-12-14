@@ -1,5 +1,7 @@
 package com.infravo.bhaktmilan.ui.screens.premium
 
+import androidx.compose.ui.res.colorResource
+import com.infravo.bhaktmilan.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -34,17 +36,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.infravo.bhaktmilan.data.remote.response.PremiumPlan
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.DividerColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.PremiumGoldLight
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextOnPrimary
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
 
 @Composable
 fun PremiumPaymentDialog(
@@ -67,7 +58,7 @@ fun PremiumPaymentDialog(
                 onDismiss()
             }
         },
-        containerColor = SurfaceBackground,
+        containerColor = colorResource(R.color.bhaktmilan_surface),
         shape = RoundedCornerShape(28.dp),
 
         title = {
@@ -83,7 +74,7 @@ fun PremiumPaymentDialog(
                         MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.SemiBold
                         ),
-                    color = TextPrimary
+                    color = colorResource(R.color.bhaktmilan_text)
                 )
 
                 Text(
@@ -91,7 +82,7 @@ fun PremiumPaymentDialog(
                         "Choose a plan and complete your premium membership.",
                     style =
                         MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = colorResource(R.color.bhaktmilan_text_secondary)
                 )
             }
         },
@@ -200,12 +191,12 @@ fun PremiumPaymentDialog(
                 },
                 shape = RoundedCornerShape(15.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = BhaktMaroon,
-                    contentColor = TextOnPrimary,
+                    containerColor = colorResource(R.color.bhaktmilan_burgundy),
+                    contentColor = colorResource(R.color.bhaktmilan_text_on_primary),
                     disabledContainerColor =
-                        BhaktMaroon.copy(alpha = 0.45f),
+                        colorResource(R.color.bhaktmilan_burgundy).copy(alpha = 0.45f),
                     disabledContentColor =
-                        TextOnPrimary.copy(alpha = 0.8f)
+                        colorResource(R.color.bhaktmilan_text_on_primary).copy(alpha = 0.8f)
                 )
             ) {
 
@@ -214,7 +205,7 @@ fun PremiumPaymentDialog(
                     CircularProgressIndicator(
                         modifier =
                             Modifier.size(20.dp),
-                        color = TextOnPrimary,
+                        color = colorResource(R.color.bhaktmilan_text_on_primary),
                         strokeWidth = 2.dp
                     )
 
@@ -241,13 +232,13 @@ fun PremiumPaymentDialog(
                 shape = RoundedCornerShape(15.dp),
                 border = BorderStroke(
                     1.dp,
-                    BorderColor
+                    colorResource(R.color.bhaktmilan_border)
                 )
             ) {
 
                 Text(
                     text = "Cancel",
-                    color = BhaktMaroon,
+                    color = colorResource(R.color.bhaktmilan_burgundy),
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -270,16 +261,16 @@ private fun PlanOption(
 
     val backgroundColor =
         if (selected) {
-            BhaktMaroonLight
+            colorResource(R.color.bhaktmilan_cream)
         } else {
-            AppBackground
+            colorResource(R.color.bhaktmilan_cream)
         }
 
     val borderColor =
         if (selected) {
-            BhaktMaroon
+            colorResource(R.color.bhaktmilan_burgundy)
         } else {
-            DividerColor
+            colorResource(R.color.bhaktmilan_divider_soft)
         }
 
     OutlinedButton(
@@ -294,7 +285,7 @@ private fun PlanOption(
         ),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = backgroundColor,
-            contentColor = TextPrimary
+            contentColor = colorResource(R.color.bhaktmilan_text)
         )
     ) {
 
@@ -323,9 +314,9 @@ private fun PlanOption(
                         MaterialTheme.typography.bodyLarge,
                     color =
                         if (selected) {
-                            BhaktMaroon
+                            colorResource(R.color.bhaktmilan_burgundy)
                         } else {
-                            TextPrimary
+                            colorResource(R.color.bhaktmilan_text)
                         },
                     fontWeight =
                         FontWeight.SemiBold
@@ -336,7 +327,7 @@ private fun PlanOption(
                         "${plan.duration_days} days",
                     style =
                         MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
+                    color = colorResource(R.color.bhaktmilan_text_secondary)
                 )
             }
 
@@ -350,9 +341,9 @@ private fun PlanOption(
                     ),
                 color =
                     if (selected) {
-                        BhaktMaroon
+                        colorResource(R.color.bhaktmilan_burgundy)
                     } else {
-                        PremiumGold
+                        colorResource(R.color.bhaktmilan_gold)
                     }
             )
 
@@ -367,14 +358,14 @@ private fun PlanOption(
                     modifier = Modifier
                         .size(25.dp)
                         .clip(CircleShape)
-                        .background(BhaktMaroon),
+                        .background(colorResource(R.color.bhaktmilan_burgundy)),
                     contentAlignment =
                         Alignment.Center
                 ) {
 
                     Text(
                         text = "✓",
-                        color = TextOnPrimary,
+                        color = colorResource(R.color.bhaktmilan_text_on_primary),
                         style =
                             MaterialTheme.typography.labelSmall,
                         fontWeight =
@@ -400,7 +391,7 @@ private fun SelectedPlanCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(PremiumGoldLight)
+            .background(colorResource(R.color.bhaktmilan_gold_soft))
             .padding(15.dp)
     ) {
 
@@ -422,14 +413,14 @@ private fun SelectedPlanCard(
                     text = "Selected Plan",
                     style =
                         MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
+                    color = colorResource(R.color.bhaktmilan_text_secondary)
                 )
 
                 Text(
                     text = plan.name,
                     style =
                         MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = colorResource(R.color.bhaktmilan_text),
                     fontWeight =
                         FontWeight.SemiBold
                 )
@@ -439,7 +430,7 @@ private fun SelectedPlanCard(
                         "${plan.duration_days} days membership",
                     style =
                         MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = colorResource(R.color.bhaktmilan_text_secondary)
                 )
             }
 
@@ -451,7 +442,7 @@ private fun SelectedPlanCard(
                         fontWeight =
                             FontWeight.Bold
                     ),
-                color = BhaktMaroon
+                color = colorResource(R.color.bhaktmilan_burgundy)
             )
         }
     }
@@ -471,7 +462,7 @@ private fun PaymentCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
             .padding(15.dp)
     ) {
 
@@ -488,7 +479,7 @@ private fun PaymentCard(
                 text = "Payment Amount",
                 style =
                     MaterialTheme.typography.labelMedium,
-                color = TextSecondary
+                color = colorResource(R.color.bhaktmilan_text_secondary)
             )
 
             Text(
@@ -498,14 +489,14 @@ private fun PaymentCard(
                         fontWeight =
                             FontWeight.Bold
                     ),
-                color = BhaktMaroon
+                color = colorResource(R.color.bhaktmilan_burgundy)
             )
 
             Box(
                 modifier = Modifier
                     .size(220.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(SurfaceBackground)
+                    .background(colorResource(R.color.bhaktmilan_surface))
                     .padding(8.dp)
             ) {
 
@@ -529,7 +520,7 @@ private fun PaymentCard(
                     "Scan the QR code and pay ₹${plan.price}.",
                 style =
                     MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = colorResource(R.color.bhaktmilan_text_secondary)
             )
         }
     }
@@ -547,7 +538,7 @@ private fun AfterPaymentCard() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(SurfaceBackground)
+            .background(colorResource(R.color.bhaktmilan_surface))
             .padding(15.dp)
     ) {
 
@@ -564,7 +555,7 @@ private fun AfterPaymentCard() {
             )
 
             HorizontalDivider(
-                color = DividerColor
+                color = colorResource(R.color.bhaktmilan_divider_soft)
             )
 
             PaymentStep(
@@ -577,7 +568,7 @@ private fun AfterPaymentCard() {
             )
 
             HorizontalDivider(
-                color = DividerColor
+                color = colorResource(R.color.bhaktmilan_divider_soft)
             )
 
             PaymentStep(
@@ -615,14 +606,14 @@ private fun PaymentStep(
             modifier = Modifier
                 .size(30.dp)
                 .clip(CircleShape)
-                .background(BhaktMaroon),
+                .background(colorResource(R.color.bhaktmilan_burgundy)),
             contentAlignment =
                 Alignment.Center
         ) {
 
             Text(
                 text = number,
-                color = TextOnPrimary,
+                color = colorResource(R.color.bhaktmilan_text_on_primary),
                 style =
                     MaterialTheme.typography.labelSmall,
                 fontWeight =
@@ -641,7 +632,7 @@ private fun PaymentStep(
                 text = title,
                 style =
                     MaterialTheme.typography.bodyMedium,
-                color = TextPrimary,
+                color = colorResource(R.color.bhaktmilan_text),
                 fontWeight =
                     FontWeight.SemiBold
             )
@@ -650,7 +641,7 @@ private fun PaymentStep(
                 text = description,
                 style =
                     MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = colorResource(R.color.bhaktmilan_text_secondary)
             )
         }
     }
@@ -668,7 +659,7 @@ private fun NoteCard() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(PremiumGoldLight)
+            .background(colorResource(R.color.bhaktmilan_gold_soft))
             .padding(14.dp)
     ) {
 
@@ -683,14 +674,14 @@ private fun NoteCard() {
                 modifier = Modifier
                     .size(30.dp)
                     .clip(CircleShape)
-                    .background(PremiumGold),
+                    .background(colorResource(R.color.bhaktmilan_gold)),
                 contentAlignment =
                     Alignment.Center
             ) {
 
                 Text(
                     text = "!",
-                    color = SurfaceBackground,
+                    color = colorResource(R.color.bhaktmilan_surface),
                     style =
                         MaterialTheme.typography.labelMedium,
                     fontWeight =
@@ -709,7 +700,7 @@ private fun NoteCard() {
                     text = "Important",
                     style =
                         MaterialTheme.typography.labelMedium,
-                    color = TextPrimary,
+                    color = colorResource(R.color.bhaktmilan_text),
                     fontWeight =
                         FontWeight.SemiBold
                 )
@@ -719,7 +710,7 @@ private fun NoteCard() {
                         "Please make the payment only for the selected plan and send the payment screenshot after payment.",
                     style =
                         MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = colorResource(R.color.bhaktmilan_text_secondary)
                 )
             }
         }
@@ -751,7 +742,7 @@ private fun DialogSectionHeader(
             modifier = Modifier
                 .size(32.dp)
                 .clip(CircleShape)
-                .background(BhaktMaroonLight),
+                .background(colorResource(R.color.bhaktmilan_cream)),
             contentAlignment =
                 Alignment.Center
         ) {
@@ -760,7 +751,7 @@ private fun DialogSectionHeader(
                 text = number,
                 style =
                     MaterialTheme.typography.labelSmall,
-                color = BhaktMaroon,
+                color = colorResource(R.color.bhaktmilan_burgundy),
                 fontWeight =
                     FontWeight.Bold
             )
@@ -777,7 +768,7 @@ private fun DialogSectionHeader(
                 text = title,
                 style =
                     MaterialTheme.typography.titleSmall,
-                color = TextPrimary,
+                color = colorResource(R.color.bhaktmilan_text),
                 fontWeight =
                     FontWeight.SemiBold
             )
@@ -786,7 +777,7 @@ private fun DialogSectionHeader(
                 text = subtitle,
                 style =
                     MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = colorResource(R.color.bhaktmilan_text_secondary)
             )
         }
     }

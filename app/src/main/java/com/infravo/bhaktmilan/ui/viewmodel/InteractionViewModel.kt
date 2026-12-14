@@ -238,6 +238,58 @@ class InteractionViewModel @Inject constructor(
         }
     }
 
+    // ==========================================
+    // DELETE INTEREST REQUEST
+    // ==========================================
+
+    fun deleteInterest(interestId: Int) {
+
+        viewModelScope.launch {
+
+            if (_uiState.value.isActionLoading) return@launch
+
+            _uiState.value = _uiState.value.copy(
+                isActionLoading = true,
+                error = null,
+                lastActionSuccess = false,
+                message = null
+            )
+
+            when (
+                val result = repository.deleteInterest(interestId)
+            ) {
+
+                is NetworkResult.Success -> {
+
+                    _uiState.value = _uiState.value.copy(
+                        isActionLoading = false,
+                        lastActionSuccess = true,
+                        message = result.data.message
+                            .ifBlank { "Request deleted successfully." },
+                        error = null,
+
+                        // Remove locally only after API success.
+                        sentInterests = _uiState.value.sentInterests
+                            .filterNot { it.id == interestId },
+
+                        receivedInterests = _uiState.value.receivedInterests
+                            .filterNot { it.id == interestId }
+                    )
+                }
+
+                is NetworkResult.Error -> {
+
+                    _uiState.value = _uiState.value.copy(
+                        isActionLoading = false,
+                        lastActionSuccess = false,
+                        error = result.message
+                    )
+                }
+
+                is NetworkResult.Loading -> Unit
+            }
+        }
+    }
 
     // =========================================================
     // CANCEL INTEREST

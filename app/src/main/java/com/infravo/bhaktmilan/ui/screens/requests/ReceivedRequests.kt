@@ -1,6 +1,7 @@
-
 package com.infravo.bhaktmilan.ui.screens.requests
 
+import androidx.compose.ui.res.colorResource
+import com.infravo.bhaktmilan.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Star
@@ -44,16 +44,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.SuccessGreen
-import com.infravo.bhaktmilan.ui.theme.SuccessGreenLight
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
 import com.infravo.bhaktmilan.utils.ProfilePhotoUtils
 
 data class ReceivedRequestItem(
@@ -80,7 +70,7 @@ fun ReceivedRequests(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
         // TOP BAR
         Row(
@@ -97,7 +87,7 @@ fun ReceivedRequests(
             Text(
                 text = "Requests",
                 modifier = Modifier.weight(1f),
-                color = BhaktMaroon,
+                color = colorResource(R.color.bhaktmilan_burgundy),
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = (-0.4).sp
@@ -107,7 +97,7 @@ fun ReceivedRequests(
                 Icon(
                     imageVector = Icons.Outlined.NotificationsNone,
                     contentDescription = "Notifications",
-                    tint = TextPrimary,
+                    tint = colorResource(R.color.bhaktmilan_text),
                     modifier = Modifier.size(23.dp)
                 )
             }
@@ -173,10 +163,10 @@ private fun RequestTabs(
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(Color.White)
+            .background(colorResource(R.color.bhaktmilan_text_on_primary))
             .border(
                 width = 1.dp,
-                color = BorderColor,
+                color = colorResource(R.color.bhaktmilan_border),
                 shape = RoundedCornerShape(10.dp)
             )
             .padding(3.dp)
@@ -208,7 +198,7 @@ private fun RequestTab(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
             .background(
-                if (selected) BhaktMaroon else Color.Transparent
+                if (selected) colorResource(R.color.bhaktmilan_burgundy) else androidx.compose.ui.graphics.Color.Transparent
             )
             .clickable(onClick = onClick)
             .padding(vertical = 9.dp),
@@ -216,7 +206,7 @@ private fun RequestTab(
     ) {
         Text(
             text = text,
-            color = if (selected) Color.White else TextSecondary,
+            color = if (selected) colorResource(R.color.bhaktmilan_text_on_primary) else colorResource(R.color.bhaktmilan_text_secondary),
             fontSize = 13.sp,
             fontWeight = if (selected) {
                 FontWeight.SemiBold
@@ -242,10 +232,10 @@ private fun ReceivedRequestCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
+            .background(colorResource(R.color.bhaktmilan_text_on_primary))
             .border(
                 width = 1.dp,
-                color = BorderColor,
+                color = colorResource(R.color.bhaktmilan_border),
                 shape = RoundedCornerShape(18.dp)
             )
             .padding(9.dp)
@@ -269,7 +259,7 @@ private fun ReceivedRequestCard(
                 ) {
                     Text(
                         text = request.name,
-                        color = TextPrimary,
+                        color = colorResource(R.color.bhaktmilan_text),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -280,7 +270,7 @@ private fun ReceivedRequestCard(
                     Icon(
                         imageVector = Icons.Outlined.Star,
                         contentDescription = null,
-                        tint = PremiumGold,
+                        tint = colorResource(R.color.bhaktmilan_gold),
                         modifier = Modifier.size(17.dp)
                     )
                 }
@@ -289,7 +279,7 @@ private fun ReceivedRequestCard(
 
                 Text(
                     text = request.profileId,
-                    color = TextMuted,
+                    color = colorResource(R.color.bhaktmilan_text_muted),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -298,7 +288,7 @@ private fun ReceivedRequestCard(
 
                 Text(
                     text = "${request.age} Years • ${request.city}, ${request.state}",
-                    color = TextSecondary,
+                    color = colorResource(R.color.bhaktmilan_text_secondary),
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -311,7 +301,7 @@ private fun ReceivedRequestCard(
 
             Text(
                 text = request.time,
-                color = TextMuted,
+                color = colorResource(R.color.bhaktmilan_text_muted),
                 fontSize = 10.sp
             )
         }
@@ -323,7 +313,7 @@ private fun ReceivedRequestCard(
 
             Text(
                 text = "Message: ${request.message}",
-                color = TextSecondary,
+                color = colorResource(R.color.bhaktmilan_text_secondary),
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -343,8 +333,8 @@ private fun ReceivedRequestCard(
                 shape = RoundedCornerShape(9.dp),
                 contentPadding = PaddingValues(vertical = 6.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = SuccessGreen,
-                    contentColor = Color.White
+                    containerColor = colorResource(R.color.bhaktmilan_success_green),
+                    contentColor = colorResource(R.color.bhaktmilan_text_on_primary)
                 )
             ) {
                 Icon(
@@ -371,7 +361,7 @@ private fun ReceivedRequestCard(
                 Icon(
                     imageVector = Icons.Outlined.Close,
                     contentDescription = null,
-                    tint = BhaktMaroon,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
                     modifier = Modifier.size(15.dp)
                 )
 
@@ -379,7 +369,7 @@ private fun ReceivedRequestCard(
 
                 Text(
                     text = "Reject",
-                    color = BhaktMaroon,
+                    color = colorResource(R.color.bhaktmilan_burgundy),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -402,7 +392,7 @@ private fun ProfilePhoto(
         modifier = Modifier
             .size(64.dp)
             .clip(RoundedCornerShape(13.dp))
-            .background(BhaktMaroonLight),
+            .background(colorResource(R.color.bhaktmilan_cream)),
         contentAlignment = Alignment.Center
     ) {
         if (resolvedImageUrl != null) {
@@ -418,7 +408,7 @@ private fun ProfilePhoto(
             Icon(
                 imageVector = Icons.Outlined.Person,
                 contentDescription = null,
-                tint = BhaktMaroon,
+                tint = colorResource(R.color.bhaktmilan_burgundy),
                 modifier = Modifier.size(32.dp)
             )
         }
@@ -436,7 +426,7 @@ private fun StatusBadge(
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(50.dp))
-            .background(SuccessGreenLight)
+            .background(colorResource(R.color.bhaktmilan_success_green_light))
             .padding(
                 horizontal = 7.dp,
                 vertical = 3.dp
@@ -447,14 +437,14 @@ private fun StatusBadge(
             modifier = Modifier
                 .size(6.dp)
                 .clip(CircleShape)
-                .background(SuccessGreen)
+                .background(colorResource(R.color.bhaktmilan_success_green))
         )
 
         Spacer(modifier = Modifier.width(4.dp))
 
         Text(
             text = status.replaceFirstChar { it.uppercase() },
-            color = SuccessGreen,
+            color = colorResource(R.color.bhaktmilan_success_green),
             fontSize = 10.sp,
             fontWeight = FontWeight.Medium
         )
@@ -484,13 +474,13 @@ private fun EmptyRequests() {
                 modifier = Modifier
                     .size(78.dp)
                     .clip(CircleShape)
-                    .background(BhaktMaroonLight),
+                    .background(colorResource(R.color.bhaktmilan_cream)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.FavoriteBorder,
+                    imageVector = Icons.Outlined.NotificationsNone,
                     contentDescription = null,
-                    tint = BhaktMaroon,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
                     modifier = Modifier.size(35.dp)
                 )
             }
@@ -499,7 +489,7 @@ private fun EmptyRequests() {
 
             Text(
                 text = "No requests found",
-                color = TextPrimary,
+                color = colorResource(R.color.bhaktmilan_text),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -508,7 +498,7 @@ private fun EmptyRequests() {
 
             Text(
                 text = "When someone sends you an interest, their request will appear here.",
-                color = TextSecondary,
+                color = colorResource(R.color.bhaktmilan_text_secondary),
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center

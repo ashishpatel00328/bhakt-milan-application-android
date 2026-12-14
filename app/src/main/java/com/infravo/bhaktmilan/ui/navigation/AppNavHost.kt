@@ -20,8 +20,6 @@ import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,14 +56,6 @@ import com.infravo.bhaktmilan.ui.screens.premium.PremiumScreen
 import com.infravo.bhaktmilan.ui.screens.profile.ProfileDetailScreen
 import com.infravo.bhaktmilan.ui.screens.requests.RequestsScreen
 import com.infravo.bhaktmilan.ui.screens.shortlist.ShortlistScreen
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
 import com.infravo.bhaktmilan.ui.viewmodel.ProfileViewModel
 import com.infravo.bhaktmilan.ui.viewmodel.SessionViewModel
 import com.infravo.bhaktmilan.ui.viewmodel.UserViewModel
@@ -74,6 +64,8 @@ import com.infravo.bhaktmilan.ui.screens.myprofile.PersonalDetailsScreen
 
 import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
+import com.infravo.bhaktmilan.R
 
 @Composable
 fun AppNavHost(
@@ -87,6 +79,7 @@ fun AppNavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
 
         // =========================================================
@@ -364,7 +357,7 @@ fun AppNavHost(
                     ) {
 
                         CircularProgressIndicator(
-                            color = BhaktMaroon
+                            color = colorResource(R.color.bhaktmilan_burgundy)
                         )
                     }
                 }
@@ -394,7 +387,7 @@ fun AppNavHost(
                             text =
                                 uiState.error
                                     ?: "Unable to load profile",
-                            color = TextSecondary
+                            color = colorResource(R.color.bhaktmilan_text_secondary)
                         )
                     }
                 }
@@ -408,7 +401,7 @@ fun AppNavHost(
 
                         Text(
                             text = "Profile not found",
-                            color = TextSecondary
+                            color = colorResource(R.color.bhaktmilan_text_secondary)
                         )
                     }
                 }
@@ -442,12 +435,12 @@ fun AppNavHost(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(AppBackground),
+                            .background(colorResource(R.color.bhaktmilan_cream)),
                         contentAlignment = Alignment.Center
                     ) {
 
                         CircularProgressIndicator(
-                            color = BhaktMaroon
+                            color = colorResource(R.color.bhaktmilan_burgundy)
                         )
                     }
                 }
@@ -467,14 +460,14 @@ fun AppNavHost(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(AppBackground),
+                            .background(colorResource(R.color.bhaktmilan_cream)),
                         contentAlignment = Alignment.Center
                     ) {
 
                         Text(
                             text = uiState.error
                                 ?: "Unable to load profile",
-                            color = TextSecondary
+                            color = colorResource(R.color.bhaktmilan_text_secondary)
                         )
                     }
                 }
@@ -484,13 +477,13 @@ fun AppNavHost(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(AppBackground),
+                            .background(colorResource(R.color.bhaktmilan_cream)),
                         contentAlignment = Alignment.Center
                     ) {
 
                         Text(
                             text = "Profile not found",
-                            color = TextSecondary
+                            color = colorResource(R.color.bhaktmilan_text_secondary)
                         )
                     }
                 }
@@ -691,138 +684,134 @@ private fun AccountSettingsPlaceholderScreen(
     icon: ImageVector,
     onBack: () -> Unit
 ) {
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
-
-        // =========================================================
-        // TOP BAR
-        // =========================================================
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 12.dp,
-                    vertical = 10.dp
-                ),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
-            IconButton(
-                onClick = onBack
-            ) {
-
+            IconButton(onClick = onBack) {
                 Icon(
-                    imageVector =
-                        Icons.AutoMirrored.Outlined.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = "Back",
-                    tint = TextPrimary
+                    tint = colorResource(R.color.bhaktmilan_burgundy)
                 )
             }
 
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(
-                        start = 4.dp
-                    )
+                    .padding(start = 4.dp)
             ) {
-
                 Text(
                     text = title,
-                    color = TextPrimary,
+                    color = colorResource(R.color.bhaktmilan_text),
                     fontSize = 21.sp,
                     fontWeight = FontWeight.Bold
                 )
-
                 Text(
                     text = subtitle,
-                    color = TextSecondary,
+                    color = colorResource(R.color.bhaktmilan_text_secondary),
                     fontSize = 12.sp
                 )
             }
         }
 
-        Spacer(
-            modifier = Modifier.height(14.dp)
-        )
-
-        // =========================================================
-        // CONTENT CARD
-        // =========================================================
-
-        Card(
+        // Subtle burgundy-to-gold brand accent.
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 16.dp
-                ),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = SurfaceBackground
-            ),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = 0.dp
-            )
-        ) {
+                .padding(horizontal = 18.dp)
+                .height(3.dp)
+                .clip(CircleShape)
+                .background(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        colors = listOf(
+                            colorResource(R.color.bhaktmilan_burgundy),
+                            colorResource(R.color.bhaktmilan_gold),
+                            colorResource(R.color.bhaktmilan_burgundy)
+                        )
+                    )
+                )
+        )
 
+        // Center content sits directly on the cream canvas.
+        // No white card/background block is placed behind it.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            contentAlignment = Alignment.Center
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
-                horizontalAlignment =
-                    Alignment.CenterHorizontally
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(colorResource(R.color.bhaktmilan_cream))
+                    .padding(horizontal = 24.dp, vertical = 30.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
                 Box(
                     modifier = Modifier
-                        .size(68.dp)
-                        .clip(CircleShape)
-                        .background(BhaktMaroonLight),
+                        .size(76.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(colorResource(R.color.bhaktmilan_surface)),
                     contentAlignment = Alignment.Center
                 ) {
-
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = BhaktMaroon,
-                        modifier = Modifier.size(30.dp)
+                        tint = colorResource(R.color.bhaktmilan_burgundy),
+                        modifier = Modifier.size(34.dp)
                     )
                 }
 
-                Spacer(
-                    modifier = Modifier.height(16.dp)
-                )
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
                     text = title,
-                    color = TextPrimary,
-                    fontSize = 18.sp,
+                    color = colorResource(R.color.bhaktmilan_text),
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
 
-                Spacer(
-                    modifier = Modifier.height(6.dp)
-                )
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = subtitle,
-                    color = TextSecondary,
-                    fontSize = 13.sp
+                    color = colorResource(R.color.bhaktmilan_text_secondary),
+                    fontSize = 14.sp
                 )
 
-                Spacer(
-                    modifier = Modifier.height(18.dp)
-                )
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(colorResource(R.color.bhaktmilan_surface))
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = "COMING SOON",
+                        color = colorResource(R.color.bhaktmilan_burgundy),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "More options will be available here.",
-                    color = TextMuted,
-                    fontSize = 12.sp
+                    text = "We're preparing this space to give you a better and more secure BhaktMilan experience.",
+                    color = colorResource(R.color.bhaktmilan_text_muted),
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp
                 )
             }
         }

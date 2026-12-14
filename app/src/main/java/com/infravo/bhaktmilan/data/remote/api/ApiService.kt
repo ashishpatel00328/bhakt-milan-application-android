@@ -202,6 +202,10 @@ interface ApiService {
         @Path("userId") userId: Int
     ): Response<OnlineStatusResponse>
 
+    @DELETE("interactions/interests/{interest_id}/")
+    suspend fun deleteInterest(
+        @Path("interest_id") interestId: Int
+    ): Response<InterestResponse>
 // =========================
 // Guru
 // =========================

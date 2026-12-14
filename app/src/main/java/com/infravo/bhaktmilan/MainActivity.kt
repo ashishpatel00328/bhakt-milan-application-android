@@ -1,6 +1,7 @@
-
 package com.infravo.bhaktmilan
 
+import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,7 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import com.infravo.bhaktmilan.BuildConfig
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -34,39 +39,30 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var tokenManager: TokenManager
 
-
-    override fun onStart() {
-        super.onStart()
-
-        lifecycleScope.launch {
-            presenceWebSocketManager.setForeground(true)
-
-            val token = tokenManager.getAccessToken()
-            if (!token.isNullOrBlank()) {
-                presenceWebSocketManager.connect(
-                    serverBaseUrl = WS_SERVER_BASE_URL,
-                    accessToken = token
-                )
-            }
-        }
-    }
-
-    override fun onStop() {
-        presenceWebSocketManager.setForeground(false)
-        super.onStop()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Draw edge-to-edge so the system navigation-bar area has no white rectangle.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = AndroidColor.TRANSPARENT
+        window.navigationBarColor = AndroidColor.TRANSPARENT
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            // Dark navigation-bar icons are suitable when the area behind them is light.
+            // Switch to false if the navigation-bar area behind the icons is dark.
+            isAppearanceLightNavigationBars = true
+        }
 
         setContent {
             val navController = rememberNavController()
 
-            val navBackStackEntry by
-            navController.currentBackStackEntryAsState()
-
-            val currentRoute =
-                navBackStackEntry?.destination?.route
+            val navBackStackEntry by navController.currentBackStackEntryAsState()
+            val currentRoute = navBackStackEntry?.destination?.route
 
             val showBottomBar = currentRoute in listOf(
                 AppRoutes.HOME,
@@ -76,7 +72,6 @@ class MainActivity : ComponentActivity() {
             )
 
             // Connect only after leaving public authentication screens.
-
             val isPublicRoute =
                 currentRoute == null ||
                         currentRoute == AppRoutes.SPLASH ||
@@ -91,7 +86,7 @@ class MainActivity : ComponentActivity() {
 
                     if (!accessToken.isNullOrBlank()) {
                         presenceWebSocketManager.connect(
-                            serverBaseUrl = WS_SERVER_BASE_URL,
+                            serverBaseUrl = BuildConfig.WS_SERVER_BASE_URL,
                             accessToken = accessToken
                         )
                     } else {
@@ -100,8 +95,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-
             Scaffold(
+                containerColor = Color.Transparent,
                 bottomBar = {
                     if (showBottomBar) {
                         BottomBar(navController)
@@ -118,9 +113,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    companion object {
-        // Development server address; use the reachable host for your device.
-        private const val WS_SERVER_BASE_URL =
-            "http://192.168.29.166:8000"
+    override fun onStart() {
+        super.onStart()
+        lifecycleScope.launch {
+            presenceWebSocketManager.setForeground(true)
+
+            val token = tokenManager.getAccessToken()
+            if (!token.isNullOrBlank()) {
+                presenceWebSocketManager.connect(
+                    serverBaseUrl = BuildConfig.WS_SERVER_BASE_URL,
+                    accessToken = token
+                )
+            }
+        }
+    }
+
+    override fun onStop() {
+        presenceWebSocketManager.setForeground(false)
+        super.onStop()
     }
 }

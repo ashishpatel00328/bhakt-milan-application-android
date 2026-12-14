@@ -188,4 +188,17 @@ class InteractionRepository @Inject constructor(
             }
         }
     }
+
+    // ==========================================
+    // Delete Interest Request
+    // ==========================================
+
+        suspend fun deleteInterest(
+            interestId: Int
+        ): NetworkResult<InterestResponse> {
+
+            return safeApiCall {
+                apiService.deleteInterest(interestId)
+            }
+        }
 }

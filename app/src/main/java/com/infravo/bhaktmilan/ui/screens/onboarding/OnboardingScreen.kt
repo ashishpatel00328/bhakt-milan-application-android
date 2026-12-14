@@ -1,6 +1,18 @@
 package com.infravo.bhaktmilan.ui.screens.onboarding
 
+import android.widget.Toast
+import java.text.ParsePosition
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.colorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,23 +49,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.infravo.bhaktmilan.R
 import com.infravo.bhaktmilan.data.remote.response.MasterItem
 import com.infravo.bhaktmilan.ui.model.OnboardingFormData
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.DividerColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.SoftCream
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
 import com.infravo.bhaktmilan.ui.viewmodel.OnboardingViewModel
+
+
 
 @Composable
 fun OnboardingScreen(
@@ -64,6 +73,7 @@ fun OnboardingScreen(
 ) {
 
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
 
     var form by remember(initialForm) {
         mutableStateOf(
@@ -107,13 +117,9 @@ fun OnboardingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(
-                rememberScrollState()
-            )
-            .padding(
-                horizontal = 16.dp,
-                vertical = 14.dp
-            ),
+            .background(colorResource(R.color.bhaktmilan_cream))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
@@ -135,11 +141,11 @@ fun OnboardingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = SurfaceBackground
+                    containerColor = colorResource(R.color.bhaktmilan_surface)
                 ),
                 border = BorderStroke(
                     1.dp,
-                    DividerColor
+                    colorResource(R.color.bhaktmilan_divider_soft)
                 )
             ) {
 
@@ -151,7 +157,7 @@ fun OnboardingScreen(
                 ) {
 
                     CircularProgressIndicator(
-                        color = BhaktMaroon
+                        color = colorResource(R.color.bhaktmilan_burgundy)
                     )
                 }
             }
@@ -234,13 +240,18 @@ fun OnboardingScreen(
                 label = "Date of Birth *",
                 value = form.dateOfBirth,
                 onChange = {
-
                     validationError = null
-
                     form = form.copy(
                         dateOfBirth = it
                     )
-                }
+                },
+                placeholder = "YYYY-MM-DD"
+            )
+
+            Text(
+                text = "Enter date in YYYY-MM-DD format (e.g. 1998-05-15)",
+                color = colorResource(R.color.bhaktmilan_text_secondary),
+                style = MaterialTheme.typography.bodySmall
             )
 
             MasterDropdown(
@@ -332,10 +343,10 @@ fun OnboardingScreen(
             )
 
             InputField(
-                label = "WhatsApp Number",
+                label = "WhatsApp Number *",
                 value = form.whatsappNumber,
                 onChange = {
-
+                    validationError = null
                     form = form.copy(
                         whatsappNumber = it
                     )
@@ -719,13 +730,13 @@ fun OnboardingScreen(
                 maxLines = 8,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = BhaktMaroon,
-                    unfocusedBorderColor = BorderColor,
-                    focusedLabelColor = BhaktMaroon,
-                    unfocusedLabelColor = TextSecondary,
-                    cursorColor = BhaktMaroon,
-                    focusedContainerColor = SurfaceBackground,
-                    unfocusedContainerColor = SurfaceBackground
+                    focusedBorderColor = colorResource(R.color.bhaktmilan_burgundy),
+                    unfocusedBorderColor = colorResource(R.color.bhaktmilan_border),
+                    focusedLabelColor = colorResource(R.color.bhaktmilan_burgundy),
+                    unfocusedLabelColor = colorResource(R.color.bhaktmilan_text_secondary),
+                    cursorColor = colorResource(R.color.bhaktmilan_burgundy),
+                    focusedContainerColor = colorResource(R.color.bhaktmilan_surface),
+                    unfocusedContainerColor = colorResource(R.color.bhaktmilan_surface)
                 )
             )
         }
@@ -738,11 +749,11 @@ fun OnboardingScreen(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = SurfaceBackground
+                containerColor = colorResource(R.color.bhaktmilan_surface)
             ),
             border = BorderStroke(
                 1.dp,
-                DividerColor
+                colorResource(R.color.bhaktmilan_divider_soft)
             )
         ) {
 
@@ -760,7 +771,7 @@ fun OnboardingScreen(
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
-                    color = TextPrimary
+                    color = colorResource(R.color.bhaktmilan_text)
                 )
 
                 Text(
@@ -770,7 +781,7 @@ fun OnboardingScreen(
                         "Complete your details to make your profile more meaningful."
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = colorResource(R.color.bhaktmilan_text_secondary)
                 )
 
                 Button(
@@ -780,9 +791,9 @@ fun OnboardingScreen(
                     enabled = !uiState.isSubmitting,
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = BhaktMaroon,
+                        containerColor = colorResource(R.color.bhaktmilan_burgundy),
                         contentColor = Color.White,
-                        disabledContainerColor = BhaktMaroon.copy(
+                        disabledContainerColor = colorResource(R.color.bhaktmilan_burgundy).copy(
                             alpha = 0.5f
                         ),
                         disabledContentColor = Color.White
@@ -802,6 +813,14 @@ fun OnboardingScreen(
 
                                 viewModel.createProfile(form)
                             }
+
+                        } else {
+
+                            Toast.makeText(
+                                context,
+                                validationError,
+                                Toast.LENGTH_LONG
+                            ).show()
                         }
                     }
                 ) {
@@ -831,7 +850,7 @@ fun OnboardingScreen(
                     text = "Bhakt Milan • Devotion meets destiny",
                     modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextMuted
+                    color = colorResource(R.color.bhaktmilan_text_muted)
                 )
             }
         }
@@ -842,104 +861,118 @@ fun OnboardingScreen(
     }
 }
 
+
 // ==========================================
-// HEADER
+// PREMIUM PROFILE HEADER
 // ==========================================
 
 @Composable
 private fun ProfileFormHeader(
     isEditMode: Boolean
 ) {
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SoftCream
-        ),
-        border = BorderStroke(
-            1.dp,
-            BorderColor
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        colorResource(R.color.bhaktmilan_burgundy),
+                        colorResource(R.color.bhaktmilan_accent),
+                        colorResource(R.color.bhaktmilan_burgundy_dark)
+                    )
+                )
+            )
+            .padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(colorResource(R.color.bhaktmilan_cream))
+                    .border(
+                        1.dp,
+                        colorResource(R.color.bhaktmilan_border),
+                        RoundedCornerShape(18.dp)
+                    ),
+                contentAlignment = Alignment.Center
             ) {
-
-//                Box(
-//                    modifier = Modifier
-//                        .size(42.dp),
-//                    contentAlignment = Alignment.Center
-//                ) {
-//
-//                    Text(
-//                        text = "ॐ",
-//                        color = BhaktMaroon,
-//                        style = MaterialTheme.typography.titleLarge,
-//                        fontWeight = FontWeight.Bold
-//                    )
-//                }
-
-                Column {
-
-                    Text(
-                        text = if (isEditMode) {
-                            "Edit Profile"
-                        } else {
-                            "Create Your Profile"
-                        },
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        color = TextPrimary
-                    )
-
-                    Text(
-                        text = "Bhakt Milan",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = PremiumGold,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                Image(
+                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = "BhaktMilan logo",
+                    modifier = Modifier.size(42.dp),
+                    contentScale = ContentScale.Fit
+                )
             }
 
             Text(
-                text = if (isEditMode) {
-                    "Keep your profile fresh and let your personality shine through."
-                } else {
-                    "A meaningful profile helps you connect with the right person."
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                text = "BhaktMilan",
+                color = colorResource(R.color.bhaktmilan_gold_soft),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
             )
 
-            HorizontalDivider(
-                color = DividerColor
-            )
+            Spacer(modifier = Modifier.weight(1f))
 
             Text(
-                text = if (isEditMode) {
-                    "Update your details below"
-                } else {
-                    "Complete your details step by step"
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = BhaktMaroon,
+                text = if (isEditMode) "PROFILE" else "WELCOME",
+                color = Color.White.copy(alpha = 0.82f),
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold
+            )
+        }
+
+        Text(
+            text = if (isEditMode) "Your profile,\nyour story." else "Let your story\nbegin here.",
+            color = Color.White,
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Bold,
+                lineHeight = MaterialTheme.typography.headlineMedium.lineHeight
+            )
+        )
+
+        Text(
+            text = if (isEditMode) {
+                "Keep your details up to date and make your profile shine."
+            } else {
+                "Share a little about yourself and take the first step towards a meaningful connection."
+            },
+            color = Color.White.copy(alpha = 0.86f),
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.12f))
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(colorResource(R.color.bhaktmilan_gold))
+            )
+            Text(
+                text = "A thoughtful profile starts with you",
+                color = Color.White,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium
             )
         }
     }
 }
 
+
 // ==========================================
-// FORM SECTION CARD
+// PREMIUM FORM SECTION CARD
 // ==========================================
 
 @Composable
@@ -949,65 +982,84 @@ private fun FormSectionCard(
     subtitle: String,
     content: @Composable () -> Unit
 ) {
-
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                width = 1.dp,
+                color = colorResource(R.color.bhaktmilan_border),
+                shape = RoundedCornerShape(24.dp)
+            ),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
+            containerColor = colorResource(R.color.bhaktmilan_surface)
         ),
-        border = BorderStroke(
-            1.dp,
-            DividerColor
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 1.dp
         )
     ) {
-
         Column(
             modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
-
             Row(
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-
                 Box(
                     modifier = Modifier
-                        .size(38.dp),
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    colorResource(R.color.bhaktmilan_burgundy),
+                                    colorResource(R.color.bhaktmilan_accent)
+                                )
+                            )
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
-
                     Text(
                         text = number,
-                        color = PremiumGoldDarkSafe(),
-                        style = MaterialTheme.typography.labelMedium,
+                        color = colorResource(R.color.bhaktmilan_gold_soft),
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
                     )
                 }
 
                 Column(
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Bold
                         ),
-                        color = TextPrimary
+                        color = colorResource(R.color.bhaktmilan_text)
                     )
-
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = colorResource(R.color.bhaktmilan_text_secondary)
                     )
                 }
             }
 
-            HorizontalDivider(
-                color = DividerColor
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(
+                                colorResource(R.color.bhaktmilan_gold),
+                                colorResource(R.color.bhaktmilan_divider_soft),
+                                Color.Transparent
+                            )
+                        )
+                    )
             )
 
             content()
@@ -1015,28 +1067,40 @@ private fun FormSectionCard(
     }
 }
 
+
 // ==========================================
-// ERROR CARD
+// PREMIUM ERROR CARD
 // ==========================================
 
 @Composable
 private fun ErrorCard(
     message: String
 ) {
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer
-        )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colorResource(R.color.bhaktmilan_error_background))
+            .border(
+                1.dp,
+                colorResource(R.color.bhaktmilan_error_border),
+                RoundedCornerShape(16.dp)
+            )
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-
+        Text(
+            text = "!",
+            color = colorResource(R.color.bhaktmilan_error_icon),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
         Text(
             text = message,
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onErrorContainer
+            color = colorResource(R.color.bhaktmilan_error_text)
         )
     }
 }
@@ -1061,6 +1125,10 @@ private fun validateRequiredFields(
         return "Date of Birth is required."
     }
 
+    if (!isValidDateOfBirth(form.dateOfBirth)) {
+        return "Invalid Date of Birth. Use YYYY-MM-DD format (e.g. 1998-05-15)."
+    }
+
     if (form.bloodGroup == null) {
         return "Blood Group is required."
     }
@@ -1081,6 +1149,10 @@ private fun validateRequiredFields(
         return "City is required."
     }
 
+    if (form.whatsappNumber.isBlank()) {
+        return "WhatsApp Number is required."
+    }
+
     if (form.disability == null) {
         return "Disability is required."
     }
@@ -1093,47 +1165,87 @@ private fun validateRequiredFields(
         return "Profile Managed By is required."
     }
 
+
+
     return null
 }
 
+
 // ==========================================
-// Text Input
+// DATE OF BIRTH VALIDATION
+// Expected format: YYYY-MM-DD
+// ==========================================
+
+private fun isValidDateOfBirth(value: String): Boolean {
+    if (!value.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) {
+        return false
+    }
+
+    return try {
+        val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            isLenient = false
+        }
+
+        val position = ParsePosition(0)
+        val parsedDate = formatter.parse(value, position)
+
+        // Ensure the entire input was parsed and the date is not in the future.
+        if (parsedDate == null || position.index != value.length) {
+            return false
+        }
+
+        val today = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+
+        !parsedDate.after(today.time)
+    } catch (_: Exception) {
+        false
+    }
+}
+
+
+// ==========================================
+// PREMIUM TEXT INPUT
 // ==========================================
 
 @Composable
 fun InputField(
     label: String,
     value: String,
-    onChange: (String) -> Unit
+    onChange: (String) -> Unit,
+    placeholder: String? = null
 ) {
-
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = {
-            Text(label)
+        label = { Text(label) },
+        placeholder = {
+            placeholder?.let { Text(it) }
         },
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(
-                min = 54.dp
-            ),
+            .heightIn(min = 58.dp),
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = BhaktMaroon,
-            unfocusedBorderColor = BorderColor,
-            focusedLabelColor = BhaktMaroon,
-            unfocusedLabelColor = TextSecondary,
-            cursorColor = BhaktMaroon,
-            focusedContainerColor = SurfaceBackground,
-            unfocusedContainerColor = SurfaceBackground
+            focusedBorderColor = colorResource(R.color.bhaktmilan_burgundy),
+            unfocusedBorderColor = colorResource(R.color.bhaktmilan_input_border),
+            focusedLabelColor = colorResource(R.color.bhaktmilan_burgundy),
+            unfocusedLabelColor = colorResource(R.color.bhaktmilan_text_secondary),
+            cursorColor = colorResource(R.color.bhaktmilan_burgundy),
+            focusedContainerColor = colorResource(R.color.bhaktmilan_surface),
+            unfocusedContainerColor = colorResource(R.color.bhaktmilan_surface)
         )
     )
 }
 
+
 // ==========================================
-// Master Dropdown
+// PREMIUM MASTER DROPDOWN
 // ==========================================
 
 @Composable
@@ -1143,51 +1255,34 @@ fun MasterDropdown(
     selectedId: Int?,
     onSelected: (Int) -> Unit
 ) {
+    var expanded by remember { mutableStateOf(false) }
 
-    var expanded by remember {
-        mutableStateOf(false)
-    }
+    val selectedName = items.firstOrNull { it.id == selectedId }?.name ?: ""
 
-    val selectedName =
-        items.firstOrNull {
-            it.id == selectedId
-        }?.name ?: ""
-
-    Box(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-
+    Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = selectedName,
             onValueChange = {},
-            label = {
-                Text(label)
-            },
+            label = { Text(label) },
             modifier = Modifier.fillMaxWidth(),
             readOnly = true,
             singleLine = true,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = BhaktMaroon,
-                unfocusedBorderColor = BorderColor,
-                focusedLabelColor = BhaktMaroon,
-                unfocusedLabelColor = TextSecondary,
-                cursorColor = BhaktMaroon,
-                focusedContainerColor = SurfaceBackground,
-                unfocusedContainerColor = SurfaceBackground
+                focusedBorderColor = colorResource(R.color.bhaktmilan_burgundy),
+                unfocusedBorderColor = colorResource(R.color.bhaktmilan_input_border),
+                focusedLabelColor = colorResource(R.color.bhaktmilan_burgundy),
+                unfocusedLabelColor = colorResource(R.color.bhaktmilan_text_secondary),
+                cursorColor = colorResource(R.color.bhaktmilan_burgundy),
+                focusedContainerColor = colorResource(R.color.bhaktmilan_surface),
+                unfocusedContainerColor = colorResource(R.color.bhaktmilan_surface)
             ),
             trailingIcon = {
-
-                IconButton(
-                    onClick = {
-                        expanded = !expanded
-                    }
-                ) {
-
+                IconButton(onClick = { expanded = !expanded }) {
                     Text(
                         text = if (expanded) "⌃" else "⌄",
-                        color = BhaktMaroon,
-                        style = MaterialTheme.typography.titleMedium,
+                        color = colorResource(R.color.bhaktmilan_burgundy),
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1196,60 +1291,37 @@ fun MasterDropdown(
 
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = {
-                expanded = false
-            },
+            onDismissRequest = { expanded = false },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp),
-            containerColor = SurfaceBackground,
+            containerColor = colorResource(R.color.bhaktmilan_surface),
             tonalElevation = 4.dp,
             shadowElevation = 10.dp,
             shape = RoundedCornerShape(16.dp)
         ) {
-
             items.forEach { item ->
-
                 val isSelected = item.id == selectedId
-
                 DropdownMenuItem(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = 6.dp,
-                            vertical = 2.dp
-                        ),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     text = {
-
                         Text(
                             text = item.name,
-                            color = if (isSelected) {
-                                BhaktMaroon
-                            } else {
-                                TextPrimary
-                            },
-                            fontWeight = if (isSelected) {
-                                FontWeight.SemiBold
-                            } else {
-                                FontWeight.Normal
-                            }
+                            color = if (isSelected) colorResource(R.color.bhaktmilan_burgundy) else colorResource(R.color.bhaktmilan_text),
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                         )
                     },
                     trailingIcon = {
-
                         if (isSelected) {
-
                             Text(
                                 text = "✓",
-                                color = PremiumGold,
+                                color = colorResource(R.color.bhaktmilan_gold),
                                 fontWeight = FontWeight.Bold
                             )
                         }
                     },
                     onClick = {
-
                         onSelected(item.id)
-
                         expanded = false
                     }
                 )
@@ -1257,8 +1329,10 @@ fun MasterDropdown(
         }
     }
 }
+
+
 // ==========================================
-// Boolean Dropdown
+// PREMIUM BOOLEAN DROPDOWN
 // ==========================================
 
 @Composable
@@ -1267,53 +1341,38 @@ fun BooleanDropdown(
     selected: Boolean?,
     onSelected: (Boolean) -> Unit
 ) {
+    var expanded by remember { mutableStateOf(false) }
 
-    var expanded by remember {
-        mutableStateOf(false)
+    val selectedText = when (selected) {
+        true -> "Yes"
+        false -> "No"
+        null -> ""
     }
 
-    val selectedText =
-        when (selected) {
-            true -> "Yes"
-            false -> "No"
-            null -> ""
-        }
-
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-
+    Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = selectedText,
             onValueChange = {},
-            label = {
-                Text(label)
-            },
+            label = { Text(label) },
             modifier = Modifier.fillMaxWidth(),
             readOnly = true,
             singleLine = true,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = BhaktMaroon,
-                unfocusedBorderColor = BorderColor,
-                focusedLabelColor = BhaktMaroon,
-                unfocusedLabelColor = TextSecondary,
-                cursorColor = BhaktMaroon,
-                focusedContainerColor = SurfaceBackground,
-                unfocusedContainerColor = SurfaceBackground
+                focusedBorderColor = colorResource(R.color.bhaktmilan_burgundy),
+                unfocusedBorderColor = colorResource(R.color.bhaktmilan_input_border),
+                focusedLabelColor = colorResource(R.color.bhaktmilan_burgundy),
+                unfocusedLabelColor = colorResource(R.color.bhaktmilan_text_secondary),
+                cursorColor = colorResource(R.color.bhaktmilan_burgundy),
+                focusedContainerColor = colorResource(R.color.bhaktmilan_surface),
+                unfocusedContainerColor = colorResource(R.color.bhaktmilan_surface)
             ),
             trailingIcon = {
-
-                IconButton(
-                    onClick = {
-                        expanded = true
-                    }
-                ) {
-
+                IconButton(onClick = { expanded = true }) {
                     Text(
                         text = "⌄",
-                        color = BhaktMaroon,
-                        style = MaterialTheme.typography.titleMedium
+                        color = colorResource(R.color.bhaktmilan_burgundy),
+                        style = MaterialTheme.typography.titleLarge
                     )
                 }
             }
@@ -1321,31 +1380,21 @@ fun BooleanDropdown(
 
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = {
-                expanded = false
-            }
+            onDismissRequest = { expanded = false },
+            containerColor = colorResource(R.color.bhaktmilan_surface),
+            shape = RoundedCornerShape(16.dp)
         ) {
-
             DropdownMenuItem(
-                text = {
-                    Text("Yes")
-                },
+                text = { Text("Yes", color = colorResource(R.color.bhaktmilan_text)) },
                 onClick = {
-
                     onSelected(true)
-
                     expanded = false
                 }
             )
-
             DropdownMenuItem(
-                text = {
-                    Text("No")
-                },
+                text = { Text("No", color = colorResource(R.color.bhaktmilan_text)) },
                 onClick = {
-
                     onSelected(false)
-
                     expanded = false
                 }
             )
@@ -1353,11 +1402,12 @@ fun BooleanDropdown(
     }
 }
 
+
 // ==========================================
-// Premium Gold helper
+// GOLD COLOR HELPER
 // ==========================================
 
 @Composable
 private fun PremiumGoldDarkSafe(): Color {
-    return MaterialTheme.colorScheme.secondary
+    return colorResource(R.color.bhaktmilan_gold)
 }

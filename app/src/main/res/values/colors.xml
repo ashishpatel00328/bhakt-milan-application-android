@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+
+    <!-- Core BhaktMilan brand palette -->
+    <color name="bhaktmilan_burgundy">#850D2D</color>
+    <color name="bhaktmilan_accent">#B3123A</color>
+    <color name="bhaktmilan_gold">#D9A441</color>
+    <color name="bhaktmilan_cream">#FFF7EF</color>
+    <color name="bhaktmilan_text">#321923</color>
+
+    <!-- Supporting UI colors -->
+    <color name="bhaktmilan_burgundy_dark">#650820</color>
+    <color name="bhaktmilan_gold_light">#FFD98A</color>
+    <color name="bhaktmilan_gold_soft">#FFDFA2</color>
+    <color name="bhaktmilan_surface">#FFFFFCF9</color>
+    <color name="bhaktmilan_border">#FFEADFD6</color>
+    <color name="bhaktmilan_input_border">#FFE4D7CF</color>
+    <color name="bhaktmilan_divider_soft">#FFF1E5D8</color>
+    <color name="bhaktmilan_text_secondary">#FF806F70</color>
+    <color name="bhaktmilan_text_muted">#FFA18E8D</color>
+
+    <!-- Form validation colors -->
+    <color name="bhaktmilan_error_background">#FFFFEEEE</color>
+    <color name="bhaktmilan_error_border">#FFF2CACA</color>
+    <color name="bhaktmilan_error_icon">#FF9E2438</color>
+    <color name="bhaktmilan_error_text">#FF7C1E2C</color>
+
+    <!-- Additional surfaces -->
+    <color name="bhaktmilan_soft_cream">#FFFFF1DE</color>
+    <color name="bhaktmilan_soft_beige">#FFF1E2CC</color>
+
+    <!-- Text colors -->
+    <color name="bhaktmilan_text_on_primary">#FFFFFFFF</color>
+    <color name="bhaktmilan_text_on_gold">#FF432A12</color>
+
+    <!-- Success -->
+    <color name="bhaktmilan_success_green">#FF4E8A61</color>
+    <color name="bhaktmilan_success_green_light">#FFE7F3E9</color>
+
+    <!-- Additional error states -->
+    <color name="bhaktmilan_error_red">#FFB54848</color>
+    <color name="bhaktmilan_error_red_light">#FFFFE8E7</color>
+
+    <!-- Warning -->
+    <color name="bhaktmilan_warning_amber">#FFD1932F</color>
+    <color name="bhaktmilan_warning_amber_light">#FFFFF0D2</color>
+
+    <!-- Bottom navigation -->
+    <color name="bhaktmilan_bottom_nav_background">#FFFFFCF7</color>
+    <color name="bhaktmilan_bottom_nav_unselected">#FF8A7A74</color>
+
 </resources>

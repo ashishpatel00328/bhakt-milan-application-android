@@ -1,5 +1,8 @@
 package com.infravo.bhaktmilan.ui.navigation
 
+import android.app.Activity
+import android.graphics.Color as AndroidColor
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,26 +23,38 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.colorResource
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-
-private val NavDeepMaroon = Color(0xFF3F0A1A)
-private val NavRoyalMaroon = Color(0xFF7A1030)
-private val NavBlush = Color(0xFFF6DDD7)
+import com.infravo.bhaktmilan.R
 
 @Composable
 fun BottomBar(
     navController: NavController
 ) {
+    // Make the Android system navigation bar transparent.
+    val view = LocalView.current
+    SideEffect {
+        val activity = view.context as? Activity
+        activity?.window?.let { window ->
+            window.navigationBarColor = AndroidColor.TRANSPARENT
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
+        }
+    }
+
     val items = listOf(
         BottomNavItem.Home,
         BottomNavItem.Requests,
@@ -47,15 +62,13 @@ fun BottomBar(
         BottomNavItem.MyProfile
     )
 
-    val navBackStackEntry =
-        navController.currentBackStackEntryAsState()
-
-    val currentRoute =
-        navBackStackEntry.value?.destination?.route
+    val navBackStackEntry = navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry.value?.destination?.route
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .background(Color.Transparent)
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(
                 start = 12.dp,
@@ -74,7 +87,7 @@ fun BottomBar(
                     clip = false
                 )
                 .clip(RoundedCornerShape(40.dp))
-                .background(NavDeepMaroon)
+                .background(colorResource(R.color.bhaktmilan_burgundy))
                 .padding(
                     horizontal = 6.dp,
                     vertical = 6.dp
@@ -83,12 +96,11 @@ fun BottomBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { item ->
-
                 val selected = currentRoute == item.route
 
                 val itemBackground = animateColorAsState(
                     targetValue = if (selected) {
-                        NavBlush
+                        colorResource(R.color.bhaktmilan_cream)
                     } else {
                         Color.Transparent
                     },
@@ -97,15 +109,16 @@ fun BottomBar(
 
                 val itemForeground = animateColorAsState(
                     targetValue = if (selected) {
-                        NavRoyalMaroon
+                        colorResource(R.color.bhaktmilan_burgundy)
                     } else {
-                        NavBlush
+                        colorResource(R.color.bhaktmilan_cream)
                     },
                     label = "bottom_nav_item_foreground"
                 )
 
-                val interactionSource =
-                    remember { MutableInteractionSource() }
+                val interactionSource = remember {
+                    MutableInteractionSource()
+                }
 
                 Column(
                     modifier = Modifier
@@ -122,7 +135,6 @@ fun BottomBar(
                                 ) {
                                     saveState = true
                                 }
-
                                 launchSingleTop = true
                                 restoreState = true
                             }

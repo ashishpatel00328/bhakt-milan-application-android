@@ -20,19 +20,25 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.ContactPage
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.outlined.Diamond
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.Card
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
+import com.infravo.bhaktmilan.R
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -54,22 +63,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonDark
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.DividerColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.PremiumGoldDark
-import com.infravo.bhaktmilan.ui.theme.PremiumGoldLight
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextOnGold
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
-import com.infravo.bhaktmilan.ui.theme.SuccessGreen
-import com.infravo.bhaktmilan.ui.theme.SuccessGreenLight
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.material.icons.outlined.Star
 import com.infravo.bhaktmilan.ui.viewmodel.PremiumViewModel
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -122,7 +117,7 @@ fun PremiumScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_surface))
     ) {
 
         LazyColumn(
@@ -130,11 +125,11 @@ fun PremiumScreen(
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 10.dp,
-                bottom = 30.dp
+                top = 8.dp,
+                bottom = 28.dp
             ),
             verticalArrangement =
-                Arrangement.spacedBy(14.dp)
+                Arrangement.spacedBy(12.dp)
         ) {
 
             // =====================================================
@@ -241,35 +236,10 @@ fun PremiumScreen(
                     isPending = isPending,
                     isSubmitting = uiState.isSubscribing,
                     onClick = {
-
-                        when {
-
-                            // -----------------------------------------
-                            // ALREADY PREMIUM
-                            // -----------------------------------------
-
-                            isPremium -> {
-                                // No action
-                            }
-
-                            // -----------------------------------------
-                            // OPEN REQUEST FLOW
-                            //
-                            // Even when subscription status is PENDING,
-                            // allow the user to reach the request button.
-                            // The POST API decides whether the request is
-                            // new (2xx) or already exists (409).
-                            // -----------------------------------------
-
-                            else -> {
-
-                                viewModel.selectPlan(
-                                    plan.id
-                                )
-
-                                showPaymentDialog = true
-                            }
-                        }
+                        // Keep the plan card selectable for active users too.
+                        // The ViewModel and backend response determine the next step.
+                        viewModel.selectPlan(plan.id)
+                        showPaymentDialog = true
                     }
                 )
             }
@@ -349,16 +319,16 @@ private fun PremiumSubscribeResponseDialog(
 
     val containerColor =
         if (isConflict) {
-            BhaktMaroonLight
+            colorResource(R.color.bhaktmilan_cream)
         } else {
-            SuccessGreenLight
+            colorResource(R.color.bhaktmilan_success_green_light)
         }
 
     val iconTint =
         if (isConflict) {
-            BhaktMaroon
+            colorResource(R.color.bhaktmilan_burgundy)
         } else {
-            SuccessGreen
+            colorResource(R.color.bhaktmilan_success_green)
         }
 
     val title =
@@ -383,7 +353,7 @@ private fun PremiumSubscribeResponseDialog(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(
                 containerColor =
-                    SurfaceBackground
+                    colorResource(R.color.bhaktmilan_surface)
             ),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 8.dp
@@ -443,7 +413,7 @@ private fun PremiumSubscribeResponseDialog(
 
                 Text(
                     text = title,
-                    color = TextPrimary,
+                    color = colorResource(R.color.bhaktmilan_text),
                     fontSize = 19.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = FontFamily.Serif,
@@ -461,7 +431,7 @@ private fun PremiumSubscribeResponseDialog(
 
                 Text(
                     text = message,
-                    color = TextSecondary,
+                    color = colorResource(R.color.bhaktmilan_text_secondary),
                     fontSize = 12.sp,
                     lineHeight = 18.sp,
                     textAlign = TextAlign.Center
@@ -479,7 +449,7 @@ private fun PremiumSubscribeResponseDialog(
                         } else {
                             "Your premium request has been created successfully."
                         },
-                    color = TextMuted,
+                    color = colorResource(R.color.bhaktmilan_text_muted),
                     fontSize = 10.sp,
                     lineHeight = 16.sp,
                     textAlign = TextAlign.Center
@@ -492,7 +462,11 @@ private fun PremiumSubscribeResponseDialog(
                         .fillMaxWidth()
                         .height(48.dp),
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorResource(R.color.bhaktmilan_burgundy),
+                        contentColor = colorResource(R.color.bhaktmilan_surface)
+                    )
                 ) {
                     Text(
                         text = "OK",
@@ -510,42 +484,48 @@ private fun PremiumSubscribeResponseDialog(
 
 @Composable
 private fun PremiumHeader() {
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current
+        ?.onBackPressedDispatcher
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(
-                top = 4.dp,
-                bottom = 4.dp
-            ),
-        verticalAlignment =
-            Alignment.CenterVertically
+            .padding(top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-
-        Column(
-            modifier =
-                Modifier.weight(1f)
+        IconButton(
+            onClick = { backDispatcher?.onBackPressed() },
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color.White)
         ) {
+            Icon(
+                imageVector = Icons.Filled.ArrowBack,
+                contentDescription = "Go back",
+                tint = colorResource(R.color.bhaktmilan_text),
+                modifier = Modifier.size(22.dp)
+            )
+        }
 
+        Spacer(Modifier.width(10.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Premium",
-                color = TextPrimary,
-                fontSize = 28.sp,
+                text = "Premium Membership",
+                color = colorResource(R.color.bhaktmilan_text),
+                fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-
-            Spacer(
-                modifier =
-                    Modifier.height(3.dp)
-            )
-
+            Spacer(Modifier.height(1.dp))
             Text(
-                text =
-                    "Make meaningful connections with more confidence.",
-                color = TextSecondary,
+                text = "Choose the plan that works for you",
+                color = colorResource(R.color.bhaktmilan_text_secondary),
                 fontSize = 11.sp,
-                lineHeight = 17.sp
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -588,105 +568,71 @@ private fun formatPremiumDate(
 
 @Composable
 private fun PremiumHeroCard() {
-
     Card(
-        modifier =
-            Modifier.fillMaxWidth(),
-
-        shape =
-            RoundedCornerShape(24.dp),
-
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    PremiumGoldLight
-            ),
-
-        elevation =
-            CardDefaults.cardElevation(
-                defaultElevation = 0.dp
-            )
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_burgundy_dark)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 20.dp,
-                    vertical = 22.dp
-                ),
-
-            horizontalAlignment =
-                Alignment.CenterHorizontally
+                .padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Column(modifier = Modifier.weight(1f)) {
 
-            Spacer(
-                modifier =
-                    Modifier.height(15.dp)
-            )
-
-            Text(
-                text = "Premium Membership",
-                color = TextOnGold,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.SemiBold,
-                fontFamily = FontFamily.Serif,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(
-                modifier =
-                    Modifier.height(7.dp)
-            )
-
-            Text(
-                text =
-                    "Go beyond profiles. Connect with intention.",
-                color = TextSecondary,
-                fontSize = 12.sp,
-                lineHeight = 19.sp,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(
-                modifier =
-                    Modifier.height(14.dp)
-            )
-
-            Row(
-                modifier =
-                    Modifier.fillMaxWidth(),
-
-                horizontalArrangement =
-                    Arrangement.Center
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "Make every connection count.",
+                    color = colorResource(R.color.bhaktmilan_surface),
+                    fontSize = 24.sp,
+                    lineHeight = 29.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(7.dp))
+                Text(
+                    text = "More ways to connect. More control over your journey.",
+                    color = colorResource(R.color.bhaktmilan_surface).copy(alpha = 0.86f),
+                    fontSize = 11.sp,
+                    lineHeight = 17.sp
+                )
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colorResource(R.color.bhaktmilan_surface).copy(alpha = 0.14f))
+                        .padding(horizontal = 11.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Verified,
+                        contentDescription = null,
+                        tint = colorResource(R.color.bhaktmilan_surface),
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "A more confident way to find your match",
+                        color = colorResource(R.color.bhaktmilan_surface),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(
+                modifier = Modifier
+                    .size(62.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(colorResource(R.color.bhaktmilan_surface).copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center
             ) {
-
-                PremiumMiniBadge(
-                    icon =
-                        Icons.Outlined.FavoriteBorder,
-                    text = "Connect"
-                )
-
-                Spacer(
-                    modifier =
-                        Modifier.width(8.dp)
-                )
-
-                PremiumMiniBadge(
-                    icon =
-                        Icons.Outlined.Verified,
-                    text = "Premium"
-                )
-
-                Spacer(
-                    modifier =
-                        Modifier.width(8.dp)
-                )
-
-                PremiumMiniBadge(
-                    icon =
-                        Icons.Outlined.Security,
-                    text = "Trusted"
+                Icon(
+                    imageVector = Icons.Outlined.WorkspacePremium,
+                    contentDescription = null,
+                    tint = colorResource(R.color.bhaktmilan_surface),
+                    modifier = Modifier.size(35.dp)
                 )
             }
         }
@@ -709,7 +655,7 @@ private fun PremiumMiniBadge(
                 RoundedCornerShape(10.dp)
             )
             .background(
-                SurfaceBackground.copy(
+                colorResource(R.color.bhaktmilan_surface).copy(
                     alpha = 0.72f
                 )
             )
@@ -725,7 +671,7 @@ private fun PremiumMiniBadge(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = PremiumGoldDark,
+            tint = colorResource(R.color.bhaktmilan_burgundy),
             modifier =
                 Modifier.size(14.dp)
         )
@@ -737,7 +683,7 @@ private fun PremiumMiniBadge(
 
         Text(
             text = text,
-            color = TextOnGold,
+            color = colorResource(R.color.bhaktmilan_burgundy_dark),
             fontSize = 9.sp,
             fontWeight =
                 FontWeight.SemiBold
@@ -764,7 +710,7 @@ private fun ErrorCard(
         colors =
             CardDefaults.cardColors(
                 containerColor =
-                    BhaktMaroonLight
+                    colorResource(R.color.bhaktmilan_cream)
             ),
 
         elevation =
@@ -775,7 +721,7 @@ private fun ErrorCard(
 
         Text(
             text = message,
-            color = BhaktMaroonDark,
+            color = colorResource(R.color.bhaktmilan_burgundy_dark),
             fontSize = 12.sp,
             lineHeight = 18.sp,
             modifier =
@@ -801,7 +747,7 @@ private fun LoadingCard() {
         colors =
             CardDefaults.cardColors(
                 containerColor =
-                    SurfaceBackground
+                    colorResource(R.color.bhaktmilan_surface)
             ),
 
         elevation =
@@ -820,7 +766,7 @@ private fun LoadingCard() {
         ) {
 
             CircularProgressIndicator(
-                color = BhaktMaroon,
+                color = colorResource(R.color.bhaktmilan_burgundy),
                 modifier =
                     Modifier.size(28.dp)
             )
@@ -848,49 +794,29 @@ private fun SubscriptionStatusCard(
             ignoreCase = true
         )
 
-    val containerColor =
-        when {
-
-            isPremium ->
-                PremiumGoldLight
-
-            isPending ->
-                BhaktMaroonLight
-
-            else ->
-                SurfaceBackground
-        }
+    val containerColor = colorResource(R.color.bhaktmilan_surface)
 
     val iconTint =
         when {
 
             isPremium ->
-                PremiumGoldDark
+                colorResource(R.color.bhaktmilan_burgundy)
 
             isPending ->
-                BhaktMaroon
+                colorResource(R.color.bhaktmilan_burgundy)
 
             else ->
-                TextSecondary
+                colorResource(R.color.bhaktmilan_text_secondary)
         }
 
     Card(
         modifier =
             Modifier.fillMaxWidth(),
 
-        shape =
-            RoundedCornerShape(20.dp),
-
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    containerColor
-            ),
-
-        elevation =
-            CardDefaults.cardElevation(
-                defaultElevation = 0.dp
-            )
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, colorResource(R.color.bhaktmilan_border))
     ) {
 
         Column(
@@ -910,7 +836,7 @@ private fun SubscriptionStatusCard(
                             RoundedCornerShape(12.dp)
                         )
                         .background(
-                            SurfaceBackground
+                            colorResource(R.color.bhaktmilan_cream)
                         ),
 
                     contentAlignment =
@@ -966,7 +892,7 @@ private fun SubscriptionStatusCard(
                             },
 
                         color =
-                            TextPrimary,
+                            colorResource(R.color.bhaktmilan_text),
 
                         fontSize = 15.sp,
 
@@ -994,7 +920,7 @@ private fun SubscriptionStatusCard(
                             },
 
                         color =
-                            TextSecondary,
+                            colorResource(R.color.bhaktmilan_text_secondary),
 
                         fontSize = 10.sp,
 
@@ -1017,7 +943,7 @@ private fun SubscriptionStatusCard(
 
                 androidx.compose.material3.HorizontalDivider(
                     color =
-                        DividerColor
+                        colorResource(R.color.bhaktmilan_divider_soft)
                 )
 
                 Spacer(
@@ -1117,7 +1043,7 @@ private fun SubscriptionStatusCard(
                         "Please do not submit another premium request while this one is pending.",
 
                     color =
-                        BhaktMaroonDark,
+                        colorResource(R.color.bhaktmilan_burgundy_dark),
 
                     fontSize = 10.sp,
 
@@ -1146,9 +1072,7 @@ private fun SubscriptionStat(
                 RoundedCornerShape(12.dp)
             )
             .background(
-                SurfaceBackground.copy(
-                    alpha = 0.65f
-                )
+                colorResource(R.color.bhaktmilan_cream)
             )
             .padding(
                 horizontal = 11.dp,
@@ -1158,7 +1082,7 @@ private fun SubscriptionStat(
 
         Text(
             text = title,
-            color = TextMuted,
+            color = colorResource(R.color.bhaktmilan_text_muted),
             fontSize = 9.sp
         )
 
@@ -1169,7 +1093,7 @@ private fun SubscriptionStat(
 
         Text(
             text = value,
-            color = TextPrimary,
+            color = colorResource(R.color.bhaktmilan_text),
             fontSize = 11.sp,
             fontWeight =
                 FontWeight.SemiBold,
@@ -1186,106 +1110,81 @@ private fun SubscriptionStat(
 
 @Composable
 private fun PremiumBenefitsCard() {
-
     Card(
-        modifier =
-            Modifier.fillMaxWidth(),
-
-        shape =
-            RoundedCornerShape(20.dp),
-
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    SurfaceBackground
-            ),
-
-        elevation =
-            CardDefaults.cardElevation(
-                defaultElevation = 0.dp
-            )
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_surface)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, colorResource(R.color.bhaktmilan_border))
     ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "A better way to connect",
+                color = colorResource(R.color.bhaktmilan_text),
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = "Thoughtful features designed around your search.",
+                color = colorResource(R.color.bhaktmilan_text_secondary),
+                fontSize = 10.sp
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                PremiumBenefitTile(Icons.Outlined.ContactPage, "Contact", "Details")
+                PremiumBenefitTile(Icons.Outlined.Send, "Send More", "Interests")
+                PremiumBenefitTile(Icons.Outlined.Visibility, "Shortlist", "Insights")
+                PremiumBenefitTile(Icons.Outlined.RocketLaunch, "Profile", "Visibility")
+            }
+        }
+    }
+}
 
-        Column(
-            modifier =
-                Modifier.padding(18.dp)
+@Composable
+private fun PremiumBenefitTile(
+    icon: ImageVector,
+    lineOne: String,
+    lineTwo: String
+) {
+    Column(
+        modifier = Modifier.width(66.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(15.dp))
+                .background(colorResource(R.color.bhaktmilan_cream)),
+            contentAlignment = Alignment.Center
         ) {
-
-            Text(
-                text =
-                    "Why choose Premium?",
-
-                color =
-                    TextPrimary,
-
-                fontSize =
-                    16.sp,
-
-                fontWeight =
-                    FontWeight.SemiBold
-            )
-
-            Spacer(
-                modifier =
-                    Modifier.height(4.dp)
-            )
-
-            Text(
-                text =
-                    "Premium is designed to make meaningful connections easier.",
-
-                color =
-                    TextMuted,
-
-                fontSize =
-                    10.sp,
-
-                lineHeight =
-                    16.sp
-            )
-
-            Spacer(
-                modifier =
-                    Modifier.height(15.dp)
-            )
-
-            PremiumBenefitRow(
-                icon =
-                    Icons.Outlined.FavoriteBorder,
-
-                title =
-                    "Send Interest Requests",
-
-                description =
-                    "Express genuine interest and start a meaningful connection."
-            )
-
-            PremiumBenefitDivider()
-
-            PremiumBenefitRow(
-                icon =
-                    Icons.Outlined.AutoAwesome,
-
-                title =
-                    "Premium Experience",
-
-                description =
-                    "Enjoy a more focused and elevated matchmaking experience."
-            )
-
-            PremiumBenefitDivider()
-
-            PremiumBenefitRow(
-                icon =
-                    Icons.Outlined.Security,
-
-                title =
-                    "Connect with Confidence",
-
-                description =
-                    "Take your next step thoughtfully and respectfully."
+            Icon(
+                imageVector = icon,
+                contentDescription = "$lineOne $lineTwo",
+                tint = colorResource(R.color.bhaktmilan_burgundy),
+                modifier = Modifier.size(23.dp)
             )
         }
+        Spacer(Modifier.height(7.dp))
+        Text(
+            text = lineOne,
+            color = colorResource(R.color.bhaktmilan_text),
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            maxLines = 1
+        )
+        Text(
+            text = lineTwo,
+            color = colorResource(R.color.bhaktmilan_text),
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            maxLines = 1
+        )
     }
 }
 
@@ -1315,7 +1214,7 @@ private fun PremiumBenefitRow(
                     RoundedCornerShape(11.dp)
                 )
                 .background(
-                    PremiumGoldLight
+                    colorResource(R.color.bhaktmilan_cream)
                 ),
 
             contentAlignment =
@@ -1325,7 +1224,7 @@ private fun PremiumBenefitRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = PremiumGoldDark,
+                tint = colorResource(R.color.bhaktmilan_burgundy),
                 modifier =
                     Modifier.size(19.dp)
             )
@@ -1343,7 +1242,7 @@ private fun PremiumBenefitRow(
 
             Text(
                 text = title,
-                color = TextPrimary,
+                color = colorResource(R.color.bhaktmilan_text),
                 fontSize = 13.sp,
                 fontWeight =
                     FontWeight.SemiBold
@@ -1356,7 +1255,7 @@ private fun PremiumBenefitRow(
 
             Text(
                 text = description,
-                color = TextSecondary,
+                color = colorResource(R.color.bhaktmilan_text_secondary),
                 fontSize = 10.sp,
                 lineHeight =
                     16.sp
@@ -1379,7 +1278,7 @@ private fun PremiumBenefitDivider() {
 
     androidx.compose.material3.HorizontalDivider(
         color =
-            DividerColor
+            colorResource(R.color.bhaktmilan_divider_soft)
     )
 
     Spacer(
@@ -1407,10 +1306,10 @@ private fun PlansHeader() {
                 "Choose your plan",
 
             color =
-                TextPrimary,
+                colorResource(R.color.bhaktmilan_text),
 
             fontSize =
-                17.sp,
+                18.sp,
 
             fontWeight =
                 FontWeight.SemiBold
@@ -1426,7 +1325,7 @@ private fun PlansHeader() {
                 "Select the membership that suits your journey.",
 
             color =
-                TextMuted,
+                colorResource(R.color.bhaktmilan_text_muted),
 
             fontSize =
                 10.sp
@@ -1449,309 +1348,133 @@ private fun PremiumPlanCard(
     isSubmitting: Boolean,
     onClick: () -> Unit
 ) {
-
-    val cardColor =
-        when {
-
-            isPending ->
-                BhaktMaroonLight
-
-            selected ->
-                PremiumGoldLight
-
-            else ->
-                SurfaceBackground
-        }
-
-    val borderColor =
-        when {
-
-            isPending ->
-                BhaktMaroon
-
-            selected ->
-                PremiumGold
-
-            else ->
-                BorderColor
-        }
-
-    val clickable =
-        !isPremium &&
-                !isSubmitting
+    val cardColor = if (selected) colorResource(R.color.bhaktmilan_cream) else colorResource(R.color.bhaktmilan_surface)
+    val outlineColor = when {
+        selected -> colorResource(R.color.bhaktmilan_burgundy)
+        isPending -> colorResource(R.color.bhaktmilan_burgundy)
+        else -> colorResource(R.color.bhaktmilan_border)
+    }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .border(
-                width =
-                    if (
-                        selected ||
-                        isPending
-                    ) {
-                        1.5.dp
-                    } else {
-                        1.dp
-                    },
-
-                color =
-                    borderColor,
-
-                shape =
-                    RoundedCornerShape(20.dp)
+                width = if (selected) 1.5.dp else 1.dp,
+                color = outlineColor,
+                shape = RoundedCornerShape(22.dp)
             )
             .clickable(
-                enabled =
-                    clickable,
-
-                onClick =
-                    onClick
+                enabled = !isSubmitting,
+                onClick = onClick
             ),
-
-        shape =
-            RoundedCornerShape(20.dp),
-
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    cardColor
-            ),
-
-        elevation =
-            CardDefaults.cardElevation(
-                defaultElevation = 0.dp
-            )
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = cardColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 3.dp else 0.dp)
     ) {
-
-        Column(
-            modifier =
-                Modifier.padding(18.dp)
-        ) {
-
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
-                modifier =
-                    Modifier.fillMaxWidth(),
-
-                verticalAlignment =
-                    Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-
-                Column(
-                    modifier =
-                        Modifier.weight(1f)
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colorResource(R.color.bhaktmilan_cream)),
+                    contentAlignment = Alignment.Center
                 ) {
-
-                    Row(
-                        verticalAlignment =
-                            Alignment.CenterVertically
-                    ) {
-
-                        Text(
-                            text = name,
-                            color = TextPrimary,
-                            fontSize = 16.sp,
-                            fontWeight =
-                                FontWeight.SemiBold
-                        )
-
-                        if (selected) {
-
-                            Spacer(
-                                modifier =
-                                    Modifier.width(7.dp)
-                            )
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(
-                                        RoundedCornerShape(8.dp)
-                                    )
-                                    .background(
-                                        PremiumGold
-                                    )
-                                    .padding(
-                                        horizontal = 7.dp,
-                                        vertical = 4.dp
-                                    )
-                            ) {
-
-                                Text(
-                                    text = "Selected",
-                                    color = TextOnGold,
-                                    fontSize = 8.sp,
-                                    fontWeight =
-                                        FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(
-                        modifier =
-                            Modifier.height(5.dp)
-                    )
-
-                    Text(
-                        text =
-                            "$durationDays days",
-
-                        color =
-                            TextSecondary,
-
-                        fontSize =
-                            11.sp
+                    Icon(
+                        imageVector = when (name.trim().lowercase(Locale.ROOT)) {
+                            "platinum plan", "platinum" -> Icons.Outlined.Diamond
+                            else -> Icons.Outlined.WorkspacePremium
+                        },
+                        contentDescription = null,
+                        tint = colorResource(R.color.bhaktmilan_burgundy),
+                        modifier = Modifier.size(26.dp)
                     )
                 }
 
-                Column(
-                    horizontalAlignment =
-                        Alignment.End
-                ) {
+                Spacer(modifier = Modifier.width(13.dp))
 
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text =
-                            "₹$price",
-
-                        color =
-                            if (isPending) {
-                                BhaktMaroon
-                            } else if (selected) {
-                                PremiumGoldDark
-                            } else {
-                                BhaktMaroon
-                            },
-
-                        fontSize =
-                            21.sp,
-
-                        fontWeight =
-                            FontWeight.Bold
+                        text = name,
+                        color = colorResource(R.color.bhaktmilan_text),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "membership",
-                        color = TextMuted,
-                        fontSize = 8.sp
+                        text = "$durationDays days membership",
+                        color = colorResource(R.color.bhaktmilan_text_secondary),
+                        fontSize = 11.sp
+                    )
+                }
+
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = "₹$price",
+                        color = colorResource(R.color.bhaktmilan_burgundy),
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Plan price",
+                        color = colorResource(R.color.bhaktmilan_text_muted),
+                        fontSize = 9.sp
                     )
                 }
             }
 
-            Spacer(
-                modifier =
-                    Modifier.height(14.dp)
-            )
-
-            androidx.compose.material3.HorizontalDivider(
-                color =
-                    DividerColor
-            )
-
-            Spacer(
-                modifier =
-                    Modifier.height(12.dp)
-            )
+            Spacer(modifier = Modifier.height(14.dp))
+            androidx.compose.material3.HorizontalDivider(color = colorResource(R.color.bhaktmilan_divider_soft))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
-                modifier =
-                    Modifier.fillMaxWidth(),
-
-                verticalAlignment =
-                    Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-
                 Icon(
-                    imageVector =
-                        when {
-
-                            isPremium ->
-                                Icons.Outlined.Verified
-
-                            isPending ->
-                                Icons.Outlined.Lock
-
-                            selected ->
-                                Icons.Outlined.CheckCircle
-
-                            else ->
-                                Icons.Outlined.Star
-                        },
-
-                    contentDescription =
-                        null,
-
-                    tint =
-                        when {
-
-                            isPremium ->
-                                PremiumGoldDark
-
-                            isPending ->
-                                BhaktMaroon
-
-                            else ->
-                                PremiumGoldDark
-                        },
-
-                    modifier =
-                        Modifier.size(17.dp)
+                    imageVector = when {
+                        isSubmitting -> Icons.Outlined.Lock
+                        selected -> Icons.Outlined.CheckCircle
+                        isPremium -> Icons.Outlined.Verified
+                        isPending -> Icons.Outlined.Lock
+                        else -> Icons.Outlined.AutoAwesome
+                    },
+                    contentDescription = null,
+                    tint = when {
+                        selected -> colorResource(R.color.bhaktmilan_burgundy)
+                        isPending -> colorResource(R.color.bhaktmilan_burgundy)
+                        else -> colorResource(R.color.bhaktmilan_burgundy)
+                    },
+                    modifier = Modifier.size(17.dp)
                 )
 
-                Spacer(
-                    modifier =
-                        Modifier.width(7.dp)
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = when {
+                        isSubmitting -> "Please wait..."
+                        selected -> "Selected — continue to payment request"
+                        isPremium -> "Choose this plan to submit a request"
+                        isPending -> "Choose to check request status"
+                        else -> "Choose this plan"
+                    },
+                    color = colorResource(R.color.bhaktmilan_text),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
                 )
 
                 Text(
-                    text =
-                        when {
-
-                            isPremium ->
-                                "Premium Active"
-
-                            isPending ->
-                                "Request Pending"
-
-                            isSubmitting ->
-                                "Submitting..."
-
-                            selected ->
-                                "Continue with this plan"
-
-                            else ->
-                                "Select this plan"
-                        },
-
-                    color =
-                        if (isPending) {
-                            BhaktMaroon
-                        } else {
-                            TextPrimary
-                        },
-
-                    fontSize =
-                        11.sp,
-
-                    fontWeight =
-                        FontWeight.SemiBold,
-
-                    modifier =
-                        Modifier.weight(1f)
+                    text = "›",
+                    color = colorResource(R.color.bhaktmilan_burgundy),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Light
                 )
-
-                if (
-                    !isPremium &&
-                    !isSubmitting
-                ) {
-
-                    Text(
-                        text = "›",
-                        color =
-                            BhaktMaroon,
-                        fontSize = 21.sp,
-                        fontWeight =
-                            FontWeight.Light
-                    )
-                }
             }
         }
     }
@@ -1781,7 +1504,7 @@ private fun PremiumTrustFooter() {
                 .size(42.dp)
                 .clip(CircleShape)
                 .background(
-                    BhaktMaroonLight
+                    colorResource(R.color.bhaktmilan_cream)
                 ),
 
             contentAlignment =
@@ -1796,7 +1519,7 @@ private fun PremiumTrustFooter() {
                     null,
 
                 tint =
-                    BhaktMaroon,
+                    colorResource(R.color.bhaktmilan_burgundy),
 
                 modifier =
                     Modifier.size(20.dp)
@@ -1813,7 +1536,7 @@ private fun PremiumTrustFooter() {
                 "A meaningful connection starts with trust.",
 
             color =
-                BhaktMaroonDark,
+                colorResource(R.color.bhaktmilan_burgundy_dark),
 
             fontSize =
                 12.sp,
@@ -1838,7 +1561,7 @@ private fun PremiumTrustFooter() {
                 "Premium membership • Bhakt Milan",
 
             color =
-                TextMuted,
+                colorResource(R.color.bhaktmilan_text_muted),
 
             fontSize =
                 9.sp,
@@ -1848,3 +1571,5 @@ private fun PremiumTrustFooter() {
         )
     }
 }
+
+

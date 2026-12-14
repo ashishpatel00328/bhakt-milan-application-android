@@ -1,21 +1,11 @@
 package com.infravo.bhaktmilan.ui.screens.requests
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,53 +13,48 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.Send
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.infravo.bhaktmilan.R
 import com.infravo.bhaktmilan.data.remote.response.Interest
 import com.infravo.bhaktmilan.ui.screens.premium.PremiumGate
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.SuccessGreen
-import com.infravo.bhaktmilan.ui.theme.SuccessGreenLight
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
 import com.infravo.bhaktmilan.ui.viewmodel.InteractionViewModel
 import com.infravo.bhaktmilan.ui.viewmodel.PremiumViewModel
 import com.infravo.bhaktmilan.utils.ProfilePhotoUtils
+import androidx.compose.ui.res.colorResource
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextButton
 
+private val PendingBg = Color(0xFFFFF0D9)
+private val PendingFg = Color(0xFF94631D)
+private val AcceptedBg = Color(0xFFE8F3E9)
+private val AcceptedFg = Color(0xFF39764B)
+private val DeclinedBg = Color(0xFFFBE8E8)
+private val DeclinedFg = Color(0xFFA33C43)
+
+private enum class RequestTab { RECEIVED, SENT }
 
 @Composable
 fun RequestsScreen(
@@ -77,201 +62,147 @@ fun RequestsScreen(
     interactionViewModel: InteractionViewModel = hiltViewModel(),
     premiumViewModel: PremiumViewModel = hiltViewModel()
 ) {
-
-    val interactionState by
-    interactionViewModel.uiState.collectAsState()
-
-    val premiumState by
-    premiumViewModel.uiState.collectAsState()
-
-    var selectedTab by remember {
-        mutableStateOf(RequestTab.RECEIVED)
-    }
+    val interactionState by interactionViewModel.uiState.collectAsState()
+    val premiumState by premiumViewModel.uiState.collectAsState()
+    var selectedTab by remember { mutableStateOf(RequestTab.RECEIVED) }
 
     LaunchedEffect(Unit) {
         interactionViewModel.loadInteractions()
     }
 
+    val requests = when (selectedTab) {
+        RequestTab.RECEIVED -> interactionState.receivedInterests
+        RequestTab.SENT -> interactionState.sentInterests
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
-
-        // =========================================================
-        // HEADER
-        // =========================================================
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = 20.dp,
-                    end = 12.dp,
-                    top = 18.dp,
-                    bottom = 12.dp
-                ),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            Text(
-                text = "Requests",
-                color = BhaktMaroon,
-                fontSize = 27.sp,
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(
-                modifier = Modifier.weight(1f)
-            )
-
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(
-                        RoundedCornerShape(12.dp)
-                    )
-                    .clickable { },
-                contentAlignment = Alignment.Center
-            ) {
-
-                Icon(
-                    imageVector =
-                        Icons.Outlined.NotificationsNone,
-                    contentDescription = "Notifications",
-                    tint = TextPrimary,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-        }
-
-        // =========================================================
-        // RECEIVED / SENT SEGMENT
-        // =========================================================
+        RequestsHeader()
 
         RequestTabs(
             selectedTab = selectedTab,
             receivedCount = interactionState.receivedInterests.size,
             sentCount = interactionState.sentInterests.size,
-            onTabSelected = {
-                selectedTab = it
-            }
+            onTabSelected = { selectedTab = it }
         )
 
-        Spacer(
-            modifier = Modifier.height(16.dp)
-        )
+        Spacer(Modifier.height(12.dp))
 
-        // =========================================================
-        // LOADING
-        // =========================================================
-
-        // Keep the header and tabs available while refreshing.
-        if (interactionState.isLoading) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    color = BhaktMaroon,
-                    strokeWidth = 2.dp
-                )
-                Text(
-                    text = "Refreshing requests…",
-                    color = TextSecondary,
-                    fontSize = 12.sp
-                )
-            }
-        }
-
-        // Show errors without hiding the page or the existing list.
-        interactionState.error?.let { error ->
-            Text(
-                text = "Couldn't refresh requests: $error",
-                color = BhaktMaroon,
-                fontSize = 12.sp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-            )
-        }
-
-        // =========================================================
-        // CURRENT LIST
-        // =========================================================
-
-        val requests =
-            when (selectedTab) {
-
-                RequestTab.RECEIVED ->
-                    interactionState.receivedInterests
-
-                RequestTab.SENT ->
-                    interactionState.sentInterests
-            }
-
-        if (requests.isEmpty()) {
-
-            EmptyRequests(
-                isReceived =
-                    selectedTab ==
-                            RequestTab.RECEIVED
-            )
-
+        if (interactionState.isLoading && requests.isEmpty()) {
+            LoadingRequests()
         } else {
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 12.dp,
-                    end = 12.dp,
-                    top = 2.dp,
-                    bottom = 24.dp
-                ),
-                verticalArrangement =
-                    Arrangement.spacedBy(14.dp)
-            ) {
-
-                items(
-                    items = requests,
-                    key = { it.id }
-                ) { interest ->
-
-                    InterestRequestCard(
-                        interest = interest,
-                        isReceived =
-                            selectedTab ==
-                                    RequestTab.RECEIVED,
-                        isActionLoading =
-                            interactionState.isActionLoading,
-                        premiumState = premiumState,
-                        premiumViewModel =
-                            premiumViewModel,
-                        interactionViewModel =
-                            interactionViewModel,
-                        onProfileClick = onProfileClick
+            if (interactionState.isLoading) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        color = colorResource(R.color.bhaktmilan_burgundy),
+                        strokeWidth = 2.dp
                     )
+                    Text(
+                        "Refreshing requests",
+                        color = colorResource(R.color.bhaktmilan_text_secondary),
+                        fontSize = 12.sp
+                    )
+                }
+            }
+
+            interactionState.error?.takeIf { it.isNotBlank() }?.let { error ->
+                Text(
+                    text = "Couldn't refresh requests: $error",
+                    color = colorResource(R.color.bhaktmilan_burgundy),
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 5.dp)
+                )
+            }
+
+            if (requests.isEmpty()) {
+                EmptyRequests(selectedTab == RequestTab.RECEIVED)
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 14.dp,
+                        end = 14.dp,
+                        top = 4.dp,
+                        bottom = 104.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(requests, key = { it.id }) { interest ->
+                        InterestRequestCard(
+                            interest = interest,
+                            isReceived = selectedTab == RequestTab.RECEIVED,
+                            isActionLoading = interactionState.isActionLoading,
+                            premiumState = premiumState,
+                            premiumViewModel = premiumViewModel,
+                            interactionViewModel = interactionViewModel,
+                            onProfileClick = onProfileClick
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-
-// ===============================================================
-// TAB
-// ===============================================================
-
-private enum class RequestTab {
-    RECEIVED,
-    SENT
+@Composable
+private fun RequestsHeader() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 14.dp, top = 16.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier
+                .width(4.dp)
+                .height(48.dp)
+                .clip(RoundedCornerShape(50))
+                .background(colorResource(R.color.bhaktmilan_gold))
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                "Requests",
+                color = colorResource(R.color.bhaktmilan_burgundy),
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.4).sp
+            )
+            Text(
+                "Manage your matrimonial connections",
+                color = colorResource(R.color.bhaktmilan_text_secondary),
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        IconButton(
+            onClick = { },
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(50))
+                .background(colorResource(R.color.bhaktmilan_surface))
+                .border(1.dp, colorResource(R.color.bhaktmilan_border), RoundedCornerShape(50))
+        ) {
+            Icon(
+                Icons.Outlined.NotificationsNone,
+                contentDescription = "Notifications",
+                tint = colorResource(R.color.bhaktmilan_burgundy),
+                modifier = Modifier.size(23.dp)
+            )
+        }
+    }
 }
-
 
 @Composable
 private fun RequestTabs(
@@ -283,991 +214,673 @@ private fun RequestTabs(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 18.dp)
             .clip(RoundedCornerShape(50.dp))
-            .background(Color(0xFFFFFBF6))
-            .border(
-                width = 1.dp,
-                color = BorderColor.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(50.dp)
-            )
+            .background(colorResource(R.color.bhaktmilan_surface))
+            .border(1.dp, colorResource(R.color.bhaktmilan_border), RoundedCornerShape(50.dp))
             .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RequestTabItem(
-            text = "Received",
-            count = receivedCount,
-            selected = selectedTab == RequestTab.RECEIVED,
-            modifier = Modifier.weight(1f),
-            onClick = { onTabSelected(RequestTab.RECEIVED) }
-        )
+            "Received", receivedCount, Icons.Outlined.Group,
+            selectedTab == RequestTab.RECEIVED, Modifier.weight(1f)
+        ) { onTabSelected(RequestTab.RECEIVED) }
 
         RequestTabItem(
-            text = "Sent",
-            count = sentCount,
-            selected = selectedTab == RequestTab.SENT,
-            modifier = Modifier.weight(1f),
-            onClick = { onTabSelected(RequestTab.SENT) }
-        )
+            "Sent", sentCount, Icons.Outlined.Send,
+            selectedTab == RequestTab.SENT, Modifier.weight(1f)
+        ) { onTabSelected(RequestTab.SENT) }
     }
 }
-
 
 @Composable
 private fun RequestTabItem(
     text: String,
     count: Int,
+    icon: ImageVector,
     selected: Boolean,
     modifier: Modifier,
     onClick: () -> Unit
 ) {
     Row(
         modifier = modifier
-            .height(38.dp)
+            .height(44.dp)
             .clip(RoundedCornerShape(50.dp))
             .background(
-                if (selected) BhaktMaroon else Color.Transparent
+                if (selected) colorResource(R.color.bhaktmilan_burgundy)
+                else Color.Transparent
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 7.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (selected) colorResource(R.color.bhaktmilan_cream)
+            else colorResource(R.color.bhaktmilan_text),
+            modifier = Modifier.size(17.dp)
+        )
+        Spacer(Modifier.width(6.dp))
         Text(
-            text = text,
-            color = if (selected) Color.White else TextPrimary,
+            text,
+            color = if (selected) colorResource(R.color.bhaktmilan_cream)
+            else colorResource(R.color.bhaktmilan_text),
             fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
             maxLines = 1
         )
-
-        Spacer(modifier = Modifier.width(5.dp))
-
+        Spacer(Modifier.width(6.dp))
         Box(
-            modifier = Modifier
-                .size(18.dp)
-                .clip(RoundedCornerShape(50.dp))
+            Modifier
+                .size(22.dp)
+                .clip(RoundedCornerShape(50))
                 .background(
-                    if (selected) Color.White else Color(0xFFE7E4E0)
+                    if (selected) colorResource(R.color.bhaktmilan_cream)
+                    else colorResource(R.color.bhaktmilan_gold_soft)
                 ),
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = count.toString(),
-                color = if (selected) BhaktMaroon else TextSecondary,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1
+                count.toString(),
+                color = colorResource(R.color.bhaktmilan_burgundy),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold
             )
         }
     }
 }
-
-// ===============================================================
-// REQUEST CARD
-// ===============================================================
 
 @Composable
 private fun InterestRequestCard(
     interest: Interest,
     isReceived: Boolean,
     isActionLoading: Boolean,
-    premiumState:
-    com.infravo.bhaktmilan.ui.viewmodel.PremiumUiState,
+    premiumState: com.infravo.bhaktmilan.ui.viewmodel.PremiumUiState,
     premiumViewModel: PremiumViewModel,
     interactionViewModel: InteractionViewModel,
     onProfileClick: (String) -> Unit
 ) {
+    val name = if (isReceived) interest.sender_name else interest.receiver_name
+    val profileId = if (isReceived) interest.sender_profile_id else interest.receiver_profile_id
+    val photoUrl = if (isReceived) interest.sender_profile_photo else interest.receiver_profile_photo
+    val city = (if (isReceived) interest.sender_city else interest.receiver_city)?.trim().orEmpty()
+    val state = (if (isReceived) interest.sender_state else interest.receiver_state)?.trim().orEmpty()
+    val sampradaya = (if (isReceived) interest.sender_sampradaya else interest.receiver_sampradaya)
+        ?.trim().orEmpty()
+    val location = listOf(city, state).filter(String::isNotBlank).distinct().joinToString(", ")
+    val message = interest.message.trim()
+    val hasMessage = message.isNotBlank() &&
+            !message.equals("null", ignoreCase = true) &&
+            !message.equals("string", ignoreCase = true)
 
-    val name =
-        if (isReceived) {
-            interest.sender_name
-        } else {
-            interest.receiver_name
-        }
-
-    val profileId =
-        if (isReceived) {
-            interest.sender_profile_id
-        } else {
-            interest.receiver_profile_id
-        }
-
-    val profilePk =
-        if (isReceived) {
-            interest.sender_profile_pk
-        } else {
-            interest.receiver_profile_pk
-        }
+    var showRequestMenu by remember(interest.id) { mutableStateOf(false) }
+    var showDeleteConfirmation by remember(interest.id) { mutableStateOf(false) }
+    var isMessageExpanded by remember(interest.id, message) { mutableStateOf(false) }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                val profileCode = if (isReceived) {
-                    interest.sender_profile_id
-                } else {
-                    interest.receiver_profile_id
-                }
-
-                if (profileCode.isNotBlank()) {
-                    onProfileClick(profileCode)
-                }
-            },
+            .animateContentSize(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
+            containerColor = colorResource(R.color.bhaktmilan_surface)
         ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = BorderColor
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 1.dp
-        )
+        border = BorderStroke(1.dp, colorResource(R.color.bhaktmilan_border)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(12.dp)
-        ) {
-
-            // =====================================================
-            // PROFILE AREA
-            // =====================================================
-
+        Column(Modifier.padding(11.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.CenterVertically
             ) {
-
-                ProfileAvatar(
-                    name = name,
-                    imageUrl = if (isReceived) {
-                        interest.sender_profile_photo
-                    } else {
-                        interest.receiver_profile_photo
-                    }
-                )
-
-                Spacer(
-                    modifier = Modifier.width(12.dp)
-                )
+                ProfileThumbnail(name = name, imageUrl = photoUrl)
+                Spacer(Modifier.width(11.dp))
 
                 Column(
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { if (profileId.isNotBlank()) onProfileClick(profileId) },
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-
-                    // -------------------------------------------------
-                    // NAME + STAR
-                    // -------------------------------------------------
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment =
-                            Alignment.CenterVertically
-                    ) {
-
-                        Text(
-                            text = name,
-                            color = TextPrimary,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow =
-                                TextOverflow.Ellipsis,
-                            modifier =
-                                Modifier.weight(1f)
-                        )
-
-                        Spacer(
-                            modifier = Modifier.width(6.dp)
-                        )
-
-                    }
-
-                    Spacer(
-                        modifier = Modifier.height(5.dp)
-                    )
-
-                    // -------------------------------------------------
-                    // PROFILE ID
-                    // -------------------------------------------------
-
                     Text(
-                        text = "Profile ID: $profileId",
-                        color = TextSecondary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
+                        name.ifBlank { "BhaktMilan Member" },
+                        color = colorResource(R.color.bhaktmilan_text),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-
-                    val location = listOfNotNull(
-                        (if (isReceived) interest.sender_city else interest.receiver_city)?.trim()?.takeIf { it.isNotBlank() },
-                        (if (isReceived) interest.sender_state else interest.receiver_state)?.trim()?.takeIf { it.isNotBlank() }
-                    ).distinct().joinToString(", ")
-                    val sampradaya = (if (isReceived) interest.sender_sampradaya else interest.receiver_sampradaya)
-                        ?.trim().orEmpty()
-
+                    if (profileId.isNotBlank()) {
+                        Text(
+                            "ID: $profileId",
+                            color = colorResource(R.color.bhaktmilan_text_secondary),
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                     if (location.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Text(
-                            text = "Location: $location",
-                            color = TextSecondary,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Outlined.LocationOn,
+                                contentDescription = null,
+                                tint = colorResource(R.color.bhaktmilan_text_muted),
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Spacer(Modifier.width(2.dp))
+                            Text(
+                                location,
+                                color = colorResource(R.color.bhaktmilan_text_secondary),
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
-
                     if (sampradaya.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(3.dp))
                         Text(
-                            text = "Sampradaya: $sampradaya",
-                            color = BhaktMaroon,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
+                            sampradaya,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(colorResource(R.color.bhaktmilan_gold_soft))
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            color = colorResource(R.color.bhaktmilan_burgundy),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                }
 
-                    Spacer(
-                        modifier = Modifier.height(9.dp)
+                Spacer(Modifier.width(4.dp))
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Box {
+                        IconButton(
+                            onClick = { showRequestMenu = true },
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                Icons.Outlined.MoreVert,
+                                contentDescription = "Request options",
+                                tint = colorResource(R.color.bhaktmilan_text_secondary),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showRequestMenu,
+                            onDismissRequest = { showRequestMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Delete Request") },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Outlined.DeleteOutline,
+                                        contentDescription = null,
+                                        tint = colorResource(R.color.bhaktmilan_burgundy)
+                                    )
+                                },
+                                onClick = {
+                                    showRequestMenu = false
+                                    showDeleteConfirmation = true
+                                }
+                            )
+                        }
+                    }
+                    RequestStatusBadge(interest.status)
+                }
+            }
+
+            // The sent message is displayed in its own full-width area. It wraps
+            // independently of the profile row and expands without changing card width.
+            if (!isReceived && hasMessage) {
+                Spacer(Modifier.height(10.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colorResource(R.color.bhaktmilan_cream))
+                        .border(
+                            1.dp,
+                            colorResource(R.color.bhaktmilan_divider_soft),
+                            RoundedCornerShape(12.dp)
+                        )
+                        .padding(horizontal = 11.dp, vertical = 9.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "Your message",
+                        color = colorResource(R.color.bhaktmilan_burgundy),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
-
-                    // -------------------------------------------------
-                    // STATUS BADGE
-                    // -------------------------------------------------
-
-                    RequestStatusBadge(
-                        status = interest.status
+                    Text(
+                        text = message,
+                        color = colorResource(R.color.bhaktmilan_text_secondary),
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        maxLines = if (isMessageExpanded) Int.MAX_VALUE else 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth()
                     )
-
-                    Spacer(
-                        modifier = Modifier.height(8.dp)
-                    )
-
-                    // -------------------------------------------------
-                    // MESSAGE
-                    // -------------------------------------------------
-
-                    val message = interest.message.trim()
-                    if (
-                        message.isNotEmpty() &&
-                        !message.equals("null", ignoreCase = true) &&
-                        !message.equals("string", ignoreCase = true)
-                    ) {
+                    if (message.length > 100) {
                         Text(
-                            text = "Message: $message",
-                            color = TextSecondary,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            text = if (isMessageExpanded) "Show less" else "Read more",
+                            color = colorResource(R.color.bhaktmilan_burgundy),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .clickable { isMessageExpanded = !isMessageExpanded }
+                                .padding(top = 2.dp)
                         )
                     }
                 }
             }
 
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            // =====================================================
-            // ACTIONS
-            // =====================================================
-
             if (isReceived) {
-
+                Spacer(Modifier.height(11.dp))
+                HorizontalDivider(color = colorResource(R.color.bhaktmilan_divider_soft))
+                Spacer(Modifier.height(10.dp))
                 ReceivedActions(
-                    interest = interest,
-                    isActionLoading =
-                        isActionLoading,
-                    premiumState =
-                        premiumState,
-                    premiumViewModel =
-                        premiumViewModel,
-                    interactionViewModel =
-                        interactionViewModel
+                    interest, isActionLoading, premiumState,
+                    premiumViewModel, interactionViewModel
                 )
-
             } else {
-
+                Spacer(Modifier.height(10.dp))
+                HorizontalDivider(color = colorResource(R.color.bhaktmilan_divider_soft))
+                Spacer(Modifier.height(8.dp))
                 SentAction(
-                    interest = interest,
-                    isActionLoading =
-                        isActionLoading,
-                    premiumState =
-                        premiumState,
-                    premiumViewModel =
-                        premiumViewModel,
-                    interactionViewModel =
-                        interactionViewModel
+                    interest, isActionLoading, premiumState,
+                    premiumViewModel, interactionViewModel
                 )
             }
         }
     }
+
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!isActionLoading) showDeleteConfirmation = false
+            },
+            title = {
+                Text(
+                    "Delete request?",
+                    color = colorResource(R.color.bhaktmilan_text),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    "This request will be removed from your list only. The other person's request will remain unaffected.",
+                    color = colorResource(R.color.bhaktmilan_text_secondary)
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !isActionLoading,
+                    onClick = {
+                        showDeleteConfirmation = false
+                        interactionViewModel.deleteInterest(interest.id)
+                    }
+                ) {
+                    Text(
+                        "Delete",
+                        color = colorResource(R.color.bhaktmilan_burgundy),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isActionLoading,
+                    onClick = { showDeleteConfirmation = false }
+                ) {
+                    Text("Keep request", color = colorResource(R.color.bhaktmilan_text_secondary))
+                }
+            },
+            containerColor = colorResource(R.color.bhaktmilan_surface),
+            shape = RoundedCornerShape(20.dp)
+        )
+    }
 }
 
-
-// ===============================================================
-// PROFILE AVATAR
-// ===============================================================
-
 @Composable
-private fun ProfileAvatar(
-    name: String,
-    imageUrl: String?
-) {
+private fun ProfileThumbnail(name: String, imageUrl: String?) {
     val resolvedImageUrl = ProfilePhotoUtils.resolveUrl(imageUrl)
-    val initial = name
-        .trim()
-        .firstOrNull()
-        ?.uppercase()
-        ?: "?"
-
     Box(
         modifier = Modifier
-            .size(
-                width = 112.dp,
-                height = 118.dp
-            )
-            .clip(RoundedCornerShape(14.dp))
-            .background(BhaktMaroonLight),
+            .size(76.dp)
+            .clip(RoundedCornerShape(13.dp))
+            .background(colorResource(R.color.bhaktmilan_gold_soft)),
         contentAlignment = Alignment.Center
     ) {
         if (resolvedImageUrl != null) {
             AsyncImage(
                 model = resolvedImageUrl,
                 contentDescription = "$name profile photo",
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(14.dp)),
+                modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
         } else {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Person,
-                    contentDescription = null,
-                    tint = BhaktMaroon,
-                    modifier = Modifier.size(38.dp)
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = initial,
-                    color = BhaktMaroon,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            Icon(
+                Icons.Outlined.Person,
+                contentDescription = "Profile photo unavailable",
+                tint = colorResource(R.color.bhaktmilan_burgundy),
+                modifier = Modifier.size(34.dp)
+            )
         }
     }
 }
 
-// ===============================================================
-// STATUS BADGE
-// ===============================================================
-
 @Composable
-private fun RequestStatusBadge(
-    status: String
-) {
-
-    val normalized =
-        status.trim().lowercase()
-
-    val isPending =
-        normalized == "pending"
-
-    val background =
-        if (isPending) {
-            SuccessGreenLight
-        } else {
-            BhaktMaroonLight
-        }
-
-    val foreground =
-        if (isPending) {
-            SuccessGreen
-        } else {
-            BhaktMaroon
-        }
+private fun RequestStatusBadge(status: String) {
+    val normalized = status.trim().lowercase()
+    val (bg, fg, label, icon) = when (normalized) {
+        "pending" -> StatusStyle(PendingBg, PendingFg, "Pending", Icons.Outlined.Schedule)
+        "accepted" -> StatusStyle(AcceptedBg, AcceptedFg, "Accepted", Icons.Outlined.Check)
+        "rejected", "declined" -> StatusStyle(DeclinedBg, DeclinedFg, "Declined", Icons.Outlined.Close)
+        else -> StatusStyle(
+            colorResource(R.color.bhaktmilan_gold_soft),
+            colorResource(R.color.bhaktmilan_burgundy),
+            status.trim().ifBlank { "Unknown" }.replaceFirstChar { it.uppercase() },
+            Icons.Outlined.Schedule
+        )
+    }
 
     Row(
         modifier = Modifier
-            .clip(
-                RoundedCornerShape(50.dp)
-            )
-            .background(background)
-            .padding(
-                horizontal = 9.dp,
-                vertical = 5.dp
-            ),
-        verticalAlignment =
-            Alignment.CenterVertically
+            .clip(RoundedCornerShape(50))
+            .background(bg)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-
-        if (isPending) {
-
-            Icon(
-                imageVector =
-                    Icons.Outlined.Schedule,
-                contentDescription = null,
-                tint = foreground,
-                modifier = Modifier.size(14.dp)
-            )
-
-            Spacer(
-                modifier = Modifier.width(4.dp)
-            )
-        }
-
-        Text(
-            text =
-                status
-                    .trim()
-                    .replaceFirstChar {
-                        it.uppercase()
-                    },
-            color = foreground,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold
-        )
+        Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(13.dp))
+        Text(label, color = fg, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
-
-// ===============================================================
-// RECEIVED ACTIONS
-// ===============================================================
+private data class StatusStyle(
+    val background: Color,
+    val foreground: Color,
+    val label: String,
+    val icon: ImageVector
+)
 
 @Composable
 private fun ReceivedActions(
     interest: Interest,
     isActionLoading: Boolean,
-    premiumState:
-    com.infravo.bhaktmilan.ui.viewmodel.PremiumUiState,
+    premiumState: com.infravo.bhaktmilan.ui.viewmodel.PremiumUiState,
     premiumViewModel: PremiumViewModel,
     interactionViewModel: InteractionViewModel
 ) {
+    val status = interest.status.trim().lowercase()
 
-    // Only pending interests can be accepted or rejected.
-    val normalizedStatus = interest.status.trim().lowercase()
-    if (normalizedStatus != "pending") {
-        val statusLabel = when (normalizedStatus) {
+    if (status != "pending") {
+        val label = when (status) {
             "accepted" -> "Accepted"
-            "rejected" -> "Rejected"
+            "rejected", "declined" -> "Declined"
             "cancelled", "canceled" -> "Cancelled"
             else -> interest.status.trim().ifBlank { "Unavailable" }
         }
-
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Button(
                 onClick = {},
                 enabled = false,
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp)
+                modifier = Modifier.weight(1f).height(43.dp),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
             ) {
-                Text(statusLabel)
+                Icon(Icons.Outlined.Check, null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(label, fontSize = 12.sp, maxLines = 1)
             }
             OutlinedButton(
                 onClick = {},
                 enabled = false,
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp)
+                modifier = Modifier.weight(1f).height(43.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, colorResource(R.color.bhaktmilan_border)),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
             ) {
-                Text(if (normalizedStatus == "accepted") "Remove" else "Unavailable")
+                Text(
+                    if (status == "accepted") "Remove" else "Unavailable",
+                    fontSize = 12.sp,
+                    maxLines = 1
+                )
             }
         }
         return
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement =
-            Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(9.dp)
     ) {
-
-        // =========================================================
-        // ACCEPT
-        // =========================================================
-
         PremiumGate(
-
-            subscription =
-                premiumState.subscription,
-
-            plans =
-                premiumState.plans,
-
-            selectedPlanId =
-                premiumState.selectedPlanId,
-
-            isSubmitting =
-                premiumState.isSubscribing,
-
-            subscribeSuccess =
-                premiumState.subscribeSuccess,
-
-            subscribeResponseCode =
-                premiumState.subscribeResponseCode,
-
-            onCheckPremium = {
-                premiumViewModel
-                    .getLatestSubscription()
-            },
-
-            onPlanSelected = { planId ->
-                premiumViewModel
-                    .selectPlan(planId)
-            },
-
-            onPremiumRequest = {
-                premiumViewModel
-                    .subscribe()
-            },
-
-            onClearSubscribeSuccess = {
-                premiumViewModel
-                    .clearSubscribeSuccess()
-            },
-
-            onProtectedAction = {
-                interactionViewModel
-                    .acceptInterest(
-                        interest.id
-                    )
-            },
-
+            subscription = premiumState.subscription,
+            plans = premiumState.plans,
+            selectedPlanId = premiumState.selectedPlanId,
+            isSubmitting = premiumState.isSubscribing,
+            subscribeSuccess = premiumState.subscribeSuccess,
+            subscribeResponseCode = premiumState.subscribeResponseCode,
+            onCheckPremium = { premiumViewModel.getLatestSubscription() },
+            onPlanSelected = { premiumViewModel.selectPlan(it) },
+            onPremiumRequest = { premiumViewModel.subscribe() },
+            onClearSubscribeSuccess = { premiumViewModel.clearSubscribeSuccess() },
+            onProtectedAction = { interactionViewModel.acceptInterest(interest.id) },
             content = { onClick ->
-
                 Button(
                     onClick = onClick,
-                    enabled =
-                        !isActionLoading,
-                    modifier =
-                        Modifier.weight(1f),
-                    shape =
-                        RoundedCornerShape(10.dp),
-                    contentPadding =
-                        PaddingValues(
-                            vertical = 10.dp
-                        ),
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor =
-                                BhaktMaroon,
-                            contentColor =
-                                SurfaceBackground
-                        )
+                    enabled = !isActionLoading,
+                    modifier = Modifier.weight(1f).height(44.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorResource(R.color.bhaktmilan_burgundy),
+                        contentColor = Color.White,
+                        disabledContainerColor = colorResource(R.color.bhaktmilan_burgundy).copy(alpha = 0.5f)
+                    )
                 ) {
-
-                    Icon(
-                        imageVector =
-                            Icons.Outlined.Check,
-                        contentDescription = null,
-                        modifier =
-                            Modifier.size(17.dp)
-                    )
-
-                    Spacer(
-                        modifier =
-                            Modifier.width(5.dp)
-                    )
-
-                    Text(
-                        text = "Accept",
-                        fontSize = 13.sp,
-                        fontWeight =
-                            FontWeight.SemiBold
-                    )
+                    if (isActionLoading) {
+                        CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Outlined.Check, null, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text("Accept", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         )
 
-        // =========================================================
-        // REJECT
-        // =========================================================
-
         PremiumGate(
-
-            subscription =
-                premiumState.subscription,
-
-            plans =
-                premiumState.plans,
-
-            selectedPlanId =
-                premiumState.selectedPlanId,
-
-            isSubmitting =
-                premiumState.isSubscribing,
-
-            subscribeSuccess =
-                premiumState.subscribeSuccess,
-
-            subscribeResponseCode =
-                premiumState.subscribeResponseCode,
-
-            onCheckPremium = {
-                premiumViewModel
-                    .getLatestSubscription()
-            },
-
-            onPlanSelected = { planId ->
-                premiumViewModel
-                    .selectPlan(planId)
-            },
-
-            onPremiumRequest = {
-                premiumViewModel
-                    .subscribe()
-            },
-
-            onClearSubscribeSuccess = {
-                premiumViewModel
-                    .clearSubscribeSuccess()
-            },
-
-            onProtectedAction = {
-                interactionViewModel
-                    .rejectInterest(
-                        interest.id
-                    )
-            },
-
+            subscription = premiumState.subscription,
+            plans = premiumState.plans,
+            selectedPlanId = premiumState.selectedPlanId,
+            isSubmitting = premiumState.isSubscribing,
+            subscribeSuccess = premiumState.subscribeSuccess,
+            subscribeResponseCode = premiumState.subscribeResponseCode,
+            onCheckPremium = { premiumViewModel.getLatestSubscription() },
+            onPlanSelected = { premiumViewModel.selectPlan(it) },
+            onPremiumRequest = { premiumViewModel.subscribe() },
+            onClearSubscribeSuccess = { premiumViewModel.clearSubscribeSuccess() },
+            onProtectedAction = { interactionViewModel.rejectInterest(interest.id) },
             content = { onClick ->
-
                 OutlinedButton(
                     onClick = onClick,
-                    enabled =
-                        !isActionLoading,
-                    modifier =
-                        Modifier.weight(1f),
-                    shape =
-                        RoundedCornerShape(10.dp),
-                    border =
-                        BorderStroke(
-                            width = 1.5.dp,
-                            color = BhaktMaroon
-                        ),
-                    contentPadding =
-                        PaddingValues(
-                            vertical = 10.dp
-                        )
+                    enabled = !isActionLoading,
+                    modifier = Modifier.weight(1f).height(44.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.2.dp, colorResource(R.color.bhaktmilan_burgundy)),
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = colorResource(R.color.bhaktmilan_burgundy)
+                    )
                 ) {
-
-                    Icon(
-                        imageVector =
-                            Icons.Outlined.Close,
-                        contentDescription = null,
-                        tint = BhaktMaroon,
-                        modifier =
-                            Modifier.size(17.dp)
-                    )
-
-                    Spacer(
-                        modifier =
-                            Modifier.width(5.dp)
-                    )
-
-                    Text(
-                        text = "Reject",
-                        color = BhaktMaroon,
-                        fontSize = 13.sp,
-                        fontWeight =
-                            FontWeight.SemiBold
-                    )
+                    if (isActionLoading) {
+                        CircularProgressIndicator(
+                            Modifier.size(16.dp),
+                            color = colorResource(R.color.bhaktmilan_burgundy),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(Icons.Outlined.Close, null, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text("Decline", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         )
     }
 }
-
-
-// ===============================================================
-// SENT ACTION
-// ===============================================================
 
 @Composable
 private fun SentAction(
     interest: Interest,
     isActionLoading: Boolean,
-    premiumState:
-    com.infravo.bhaktmilan.ui.viewmodel.PremiumUiState,
+    premiumState: com.infravo.bhaktmilan.ui.viewmodel.PremiumUiState,
     premiumViewModel: PremiumViewModel,
     interactionViewModel: InteractionViewModel
 ) {
+    val status = interest.status.trim().lowercase()
+    val canCancel = status == "pending"
 
-    // A sent request can only be cancelled while its status is pending.
-    val canCancel = interest.status.trim().equals("pending", ignoreCase = true)
+    if (!canCancel) {
+        val (icon, label, tint) = when (status) {
+            "accepted" -> Triple(Icons.Outlined.Check, "Your interest has been accepted", AcceptedFg)
+            "rejected", "declined" -> Triple(Icons.Outlined.Close, "This request was declined", DeclinedFg)
+            "cancelled", "canceled" -> Triple(Icons.Outlined.Close, "This request is no longer active", colorResource(R.color.bhaktmilan_text_muted))
+            else -> Triple(Icons.Outlined.Schedule, interest.status.trim().ifBlank { "Request status unavailable" }, colorResource(R.color.bhaktmilan_text_secondary))
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+            Text(
+                label,
+                color = tint,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        return
+    }
 
     PremiumGate(
-
-        subscription =
-            premiumState.subscription,
-
-        plans =
-            premiumState.plans,
-
-        selectedPlanId =
-            premiumState.selectedPlanId,
-
-        isSubmitting =
-            premiumState.isSubscribing,
-
-        subscribeSuccess =
-            premiumState.subscribeSuccess,
-
-        subscribeResponseCode =
-            premiumState.subscribeResponseCode,
-
-        onCheckPremium = {
-            premiumViewModel
-                .getLatestSubscription()
-        },
-
-        onPlanSelected = { planId ->
-            premiumViewModel
-                .selectPlan(planId)
-        },
-
-        onPremiumRequest = {
-            premiumViewModel
-                .subscribe()
-        },
-
-        onClearSubscribeSuccess = {
-            premiumViewModel
-                .clearSubscribeSuccess()
-        },
-
-        onProtectedAction = {
-            interactionViewModel
-                .cancelInterest(
-                    interest.id
-                )
-        },
-
+        subscription = premiumState.subscription,
+        plans = premiumState.plans,
+        selectedPlanId = premiumState.selectedPlanId,
+        isSubmitting = premiumState.isSubscribing,
+        subscribeSuccess = premiumState.subscribeSuccess,
+        subscribeResponseCode = premiumState.subscribeResponseCode,
+        onCheckPremium = { premiumViewModel.getLatestSubscription() },
+        onPlanSelected = { premiumViewModel.selectPlan(it) },
+        onPremiumRequest = { premiumViewModel.subscribe() },
+        onClearSubscribeSuccess = { premiumViewModel.clearSubscribeSuccess() },
+        onProtectedAction = { interactionViewModel.cancelInterest(interest.id) },
         content = { onClick ->
-
-            OutlinedButton(
-                onClick = onClick,
-                enabled = canCancel && !isActionLoading,
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = BhaktMaroon,
-                    disabledContentColor = TextMuted,
-                    disabledContainerColor = Color.Transparent
-                ),
-                border = BorderStroke(
-                    width = 1.5.dp,
-                    color = if (canCancel && !isActionLoading) {
-                        BhaktMaroon
-                    } else {
-                        BorderColor
-                    }
-                ),
-                contentPadding = PaddingValues(vertical = 10.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
-
-                Icon(
-                    imageVector =
-                        Icons.Outlined.Close,
-                    contentDescription = null,
-                    tint = if (canCancel && !isActionLoading) BhaktMaroon else TextMuted,
-                    modifier = Modifier.size(17.dp)
-                )
-
-                Spacer(
-                    modifier =
-                        Modifier.width(5.dp)
-                )
-
-                Text(
-                    text = "Cancel Request",
-                    color = if (canCancel && !isActionLoading) BhaktMaroon else TextMuted,
-                    fontSize = 13.sp,
-                    fontWeight =
-                        FontWeight.SemiBold
-                )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Icon(
+                        Icons.Outlined.Schedule,
+                        contentDescription = null,
+                        tint = colorResource(R.color.bhaktmilan_text_muted),
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Text(
+                        "Awaiting response",
+                        color = colorResource(R.color.bhaktmilan_text_secondary),
+                        fontSize = 11.sp
+                    )
+                }
+                TextButton(
+                    onClick = onClick,
+                    enabled = !isActionLoading,
+                    contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp)
+                ) {
+                    if (isActionLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            color = colorResource(R.color.bhaktmilan_burgundy),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            "Withdraw",
+                            color = colorResource(R.color.bhaktmilan_burgundy),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
             }
         }
     )
 }
 
-
-// ===============================================================
-// LOADING
-// ===============================================================
-
 @Composable
 private fun LoadingRequests() {
-
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-
-        CircularProgressIndicator(
-            color = BhaktMaroon
-        )
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(color = colorResource(R.color.bhaktmilan_burgundy))
     }
 }
 
-
-// ===============================================================
-// ERROR
-// ===============================================================
-
 @Composable
-private fun ErrorRequests(
-    message: String
-) {
-
+private fun EmptyRequests(isReceived: Boolean) {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(28.dp),
+        modifier = Modifier.fillMaxSize().padding(30.dp),
         contentAlignment = Alignment.Center
     ) {
-
-        Column(
-            horizontalAlignment =
-                Alignment.CenterHorizontally
-        ) {
-
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
-                modifier = Modifier
-                    .size(70.dp)
-                    .clip(
-                        RoundedCornerShape(22.dp)
-                    )
-                    .background(
-                        BhaktMaroonLight
-                    ),
-                contentAlignment =
-                    Alignment.Center
+                Modifier
+                    .size(76.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(colorResource(R.color.bhaktmilan_gold_soft)),
+                contentAlignment = Alignment.Center
             ) {
-
                 Icon(
-                    imageVector =
-                        Icons.Outlined.FavoriteBorder,
+                    Icons.Outlined.FavoriteBorder,
                     contentDescription = null,
-                    tint = BhaktMaroon,
-                    modifier =
-                        Modifier.size(34.dp)
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
+                    modifier = Modifier.size(36.dp)
                 )
             }
-
-            Spacer(
-                modifier =
-                    Modifier.height(16.dp)
-            )
-
+            Spacer(Modifier.height(16.dp))
             Text(
-                text = "Unable to load requests",
-                color = TextPrimary,
-                fontSize = 18.sp,
+                if (isReceived) "No Requests Yet" else "No Sent Requests",
+                color = colorResource(R.color.bhaktmilan_text),
+                fontSize = 19.sp,
                 fontWeight = FontWeight.Bold
             )
-
-            Spacer(
-                modifier =
-                    Modifier.height(7.dp)
-            )
-
+            Spacer(Modifier.height(7.dp))
             Text(
-                text = message,
-                color = TextSecondary,
-                fontSize = 13.sp
-            )
-        }
-    }
-}
-
-
-// ===============================================================
-// EMPTY
-// ===============================================================
-
-@Composable
-private fun EmptyRequests(
-    isReceived: Boolean
-) {
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(30.dp),
-        contentAlignment = Alignment.Center
-    ) {
-
-        Column(
-            horizontalAlignment =
-                Alignment.CenterHorizontally
-        ) {
-
-            Box(
-                modifier = Modifier
-                    .size(84.dp)
-                    .clip(
-                        RoundedCornerShape(26.dp)
-                    )
-                    .background(
-                        BhaktMaroonLight
-                    ),
-                contentAlignment =
-                    Alignment.Center
-            ) {
-
-                Icon(
-                    imageVector =
-                        Icons.Outlined.FavoriteBorder,
-                    contentDescription = null,
-                    tint = BhaktMaroon,
-                    modifier =
-                        Modifier.size(40.dp)
-                )
-            }
-
-            Spacer(
-                modifier =
-                    Modifier.height(18.dp)
-            )
-
-            Text(
-                text =
-                    if (isReceived) {
-                        "No Requests Yet"
-                    } else {
-                        "No Sent Requests"
-                    },
-                color = TextPrimary,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(
-                modifier =
-                    Modifier.height(7.dp)
-            )
-
-            Text(
-                text =
-                    if (isReceived) {
-                        "When someone sends you an interest,\nit will appear here."
-                    } else {
-                        "Your sent interests will appear here."
-                    },
-                color = TextSecondary,
+                if (isReceived) {
+                    "When someone sends you an interest,\nit will appear here."
+                } else {
+                    "Your sent interests will appear here."
+                },
+                color = colorResource(R.color.bhaktmilan_text_secondary),
                 fontSize = 13.sp,
                 lineHeight = 19.sp
             )

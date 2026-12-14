@@ -1,11 +1,11 @@
 package com.infravo.bhaktmilan.ui.screens.myprofile
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,9 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Cake
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MenuBook
@@ -35,7 +31,6 @@ import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +38,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import com.infravo.bhaktmilan.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
@@ -52,20 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.infravo.bhaktmilan.data.remote.response.ProfileDetail
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonDark
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.DividerColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.PremiumGoldLight
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextOnGold
-import com.infravo.bhaktmilan.ui.theme.TextOnPrimary
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
+import com.infravo.bhaktmilan.utils.ProfilePhotoUtils
 
 @Composable
 fun PersonalDetailsScreen(
@@ -75,591 +59,249 @@ fun PersonalDetailsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
-
-        // =========================================================
-        // TOP BAR
-        // =========================================================
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 10.dp,
-                    vertical = 8.dp
-                ),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.size(42.dp)
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(colorResource(R.color.bhaktmilan_surface))
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = "Back",
-                    tint = TextPrimary
+                    tint = colorResource(R.color.bhaktmilan_burgundy_dark)
                 )
             }
-
-            Column(
-                modifier = Modifier.padding(start = 2.dp)
-            ) {
-
+            Column(Modifier.padding(start = 12.dp)) {
                 Text(
-                    text = "Personal Details",
-                    color = TextPrimary,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.SemiBold
+                    "Personal Details",
+                    color = colorResource(R.color.bhaktmilan_burgundy_dark),
+                    fontSize = 23.sp,
+                    fontWeight = FontWeight.Bold
                 )
-
                 Text(
-                    text = "Your profile information",
-                    color = TextMuted,
+                    "Your profile information",
+                    color = colorResource(R.color.bhaktmilan_text_muted),
                     fontSize = 12.sp
                 )
             }
         }
 
-        // =========================================================
-        // CONTENT
-        // =========================================================
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(
-                    rememberScrollState()
-                )
-                .padding(
-                    horizontal = 16.dp,
-                    vertical = 6.dp
-                )
-                .padding(bottom = 28.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 17.dp)
+                .padding(bottom = 32.dp)
         ) {
-
-            // =====================================================
-            // HERO PROFILE CARD
-            // =====================================================
-
-            ProfileHeroCard(
-                profile = profile
-            )
-
-            Spacer(
-                modifier = Modifier.height(18.dp)
-            )
-
-            // =====================================================
-            // BASIC INFORMATION
-            // =====================================================
+            ProfileHeroCard(profile)
+            Spacer(Modifier.height(18.dp))
 
             DetailSectionCard(
                 title = "Basic Information",
                 subtitle = "Essential profile details",
                 icon = Icons.Outlined.Person
             ) {
-
                 DetailGrid(
-                    items = listOf(
-                        DetailItem(
-                            label = "Full Name",
-                            value = profile.full_name
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        ),
-                        DetailItem(
-                            label = "Age",
-                            value = profile.age?.let {
-                                "$it years"
-                            } ?: "Not specified"
-                        ),
-                        DetailItem(
-                            label = "Date of Birth",
-                            value = profile.date_of_birth
-                                .orEmpty()
-                                .ifBlank { "Not specified" },
-                            icon = Icons.Outlined.Cake
-                        ),
-                        DetailItem(
-                            label = "Gender",
-                            value = displayIdValue(
-                                profile.gender
-                            )
-                        ),
-                        DetailItem(
-                            label = "Marital Status",
-                            value = displayIdValue(
-                                profile.marital_status
-                            )
-                        ),
-                        DetailItem(
-                            label = "Height",
-                            value = profile.height_cm?.let {
-                                "$it cm"
-                            } ?: "Not specified"
-                        ),
-                        DetailItem(
-                            label = "Weight",
-                            value = profile.weight_kg?.let {
-                                "$it kg"
-                            } ?: "Not specified"
-                        ),
-                        DetailItem(
-                            label = "Manglik",
-                            value = yesNoValue(
-                                profile.manglik
-                            )
-                        )
+                    listOf(
+                        DetailItem("Full Name", profile.full_name.orEmpty().ifBlank { "Not specified" }),
+                        DetailItem("Age", profile.age?.let { "$it years" } ?: "Not specified"),
+                        DetailItem("Date of Birth", profile.date_of_birth.orEmpty().ifBlank { "Not specified" }, Icons.Outlined.Cake),
+                        DetailItem("Gender", displayIdValue(profile.gender)),
+                        DetailItem("Marital Status", displayIdValue(profile.marital_status)),
+                        DetailItem("Height", profile.height_cm?.let { "$it cm" } ?: "Not specified"),
+                        DetailItem("Weight", profile.weight_kg?.let { "$it kg" } ?: "Not specified"),
+                        DetailItem("Manglik", yesNoValue(profile.manglik))
                     )
                 )
             }
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            // =====================================================
-            // RELIGIOUS & COMMUNITY
-            // =====================================================
+            Spacer(Modifier.height(14.dp))
 
             DetailSectionCard(
                 title = "Religious & Community",
                 subtitle = "Spiritual and community background",
                 icon = Icons.Outlined.SelfImprovement
             ) {
-
                 DetailGrid(
-                    items = listOf(
-                        DetailItem(
-                            label = "Sampradaya",
-                            value = profile.sampraday
-                                .orEmpty()
-                                .ifBlank { "Not specified" },
-                            highlight = true
-                        ),
-                        DetailItem(
-                            label = "Guru",
-                            value = profile.guru
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        ),
-                        DetailItem(
-                            label = "Caste",
-                            value = profile.caste
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        ),
-                        DetailItem(
-                            label = "Sub Caste",
-                            value = profile.sub_caste
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        ),
-                        DetailItem(
-                            label = "Gotra",
-                            value = profile.gotra
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        ),
-                        DetailItem(
-                            label = "Nakshatra",
-                            value = profile.nakshatra
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        ),
-                        DetailItem(
-                            label = "Zodiac",
-                            value = profile.zodiac
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        ),
-                        DetailItem(
-                            label = "Family is Satsangi",
-                            value = yesNoValue(
-                                profile.family_is_satsangi
-                            )
-                        )
+                    listOf(
+                        DetailItem("Sampradaya", profile.sampraday.orEmpty().ifBlank { "Not specified" }, highlight = true),
+                        DetailItem("Guru", profile.guru.orEmpty().ifBlank { "Not specified" }),
+                        DetailItem("Caste", profile.caste.orEmpty().ifBlank { "Not specified" }),
+                        DetailItem("Sub Caste", profile.sub_caste.orEmpty().ifBlank { "Not specified" }),
+                        DetailItem("Gotra", profile.gotra.orEmpty().ifBlank { "Not specified" }),
+                        DetailItem("Nakshatra", profile.nakshatra.orEmpty().ifBlank { "Not specified" }),
+                        DetailItem("Zodiac", profile.zodiac.orEmpty().ifBlank { "Not specified" }),
+                        DetailItem("Family is Satsangi", yesNoValue(profile.family_is_satsangi))
                     )
                 )
             }
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            // =====================================================
-            // EDUCATION & CAREER
-            // =====================================================
+            Spacer(Modifier.height(14.dp))
 
             DetailSectionCard(
                 title = "Education & Career",
                 subtitle = "Professional and educational background",
                 icon = Icons.Outlined.School
             ) {
-
                 DetailGrid(
-                    items = listOf(
-                        DetailItem(
-                            label = "Education",
-                            value = profile.education
-                                .orEmpty()
-                                .ifBlank { "Not specified" },
-                            icon = Icons.Outlined.MenuBook
-                        ),
-                        DetailItem(
-                            label = "Occupation",
-                            value = profile.occupation
-                                .orEmpty()
-                                .ifBlank { "Not specified" },
-                            icon = Icons.Outlined.WorkOutline
-                        ),
-                        DetailItem(
-                            label = "Annual Income",
-                            value = profile.annual_income
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        ),
-                        DetailItem(
-                            label = "Father's Occupation",
-                            value = profile.father_occupation
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        )
+                    listOf(
+                        DetailItem("Education", profile.education.orEmpty().ifBlank { "Not specified" }, Icons.Outlined.MenuBook),
+                        DetailItem("Occupation", profile.occupation.orEmpty().ifBlank { "Not specified" }, Icons.Outlined.WorkOutline),
+                        DetailItem("Annual Income", profile.annual_income.orEmpty().ifBlank { "Not specified" }),
+                        DetailItem("Father's Occupation", profile.father_occupation.orEmpty().ifBlank { "Not specified" })
                     )
                 )
             }
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            // =====================================================
-            // FAMILY
-            // =====================================================
+            Spacer(Modifier.height(14.dp))
 
             DetailSectionCard(
                 title = "Family Information",
                 subtitle = "Family and sibling details",
-                icon = Icons.Outlined.FavoriteBorder
+                icon = Icons.Outlined.Person
             ) {
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(
-                        14.dp
-                    )
-                ) {
-
-                    FamilyNameRow(
-                        label = "Father",
-                        value = profile.father_name
-                            .orEmpty()
-                            .ifBlank { "Not specified" }
-                    )
-
-                    HorizontalDivider(
-                        color = DividerColor
-                    )
-
-                    FamilyNameRow(
-                        label = "Mother",
-                        value = profile.mother_name
-                            .orEmpty()
-                            .ifBlank { "Not specified" }
-                    )
-
-                    HorizontalDivider(
-                        color = DividerColor
-                    )
-
-                    SiblingStatsRow(
-                        title = "Brothers",
-                        married = profile.married_brothers ?: 0,
-                        unmarried = profile.unmarried_brothers ?: 0
-                    )
-
-                    HorizontalDivider(
-                        color = DividerColor
-                    )
-
-                    SiblingStatsRow(
-                        title = "Sisters",
-                        married = profile.married_sisters ?: 0,
-                        unmarried = profile.unmarried_sisters ?: 0
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    FamilyNameRow("Father", profile.father_name.orEmpty().ifBlank { "Not specified" })
+                    HorizontalDivider(color = colorResource(R.color.bhaktmilan_divider_soft))
+                    FamilyNameRow("Mother", profile.mother_name.orEmpty().ifBlank { "Not specified" })
+                    HorizontalDivider(color = colorResource(R.color.bhaktmilan_divider_soft))
+                    SiblingStatsRow("Brothers", profile.married_brothers ?: 0, profile.unmarried_brothers ?: 0)
+                    HorizontalDivider(color = colorResource(R.color.bhaktmilan_divider_soft))
+                    SiblingStatsRow("Sisters", profile.married_sisters ?: 0, profile.unmarried_sisters ?: 0)
                 }
             }
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            // =====================================================
-            // LOCATION & CONTACT
-            // =====================================================
+            Spacer(Modifier.height(14.dp))
 
             DetailSectionCard(
                 title = "Location & Contact",
                 subtitle = "Location and communication details",
                 icon = Icons.Outlined.LocationOn
             ) {
-
                 DetailGrid(
-                    items = listOf(
-                        DetailItem(
-                            label = "Birth Place",
-                            value = profile.birth_place
-                                .orEmpty()
-                                .ifBlank { "Not specified" },
-                            icon = Icons.Outlined.LocationOn
-                        ),
-                        DetailItem(
-                            label = "Country",
-                            value = displayIdValue(
-                                profile.country
-                            )
-                        ),
-                        DetailItem(
-                            label = "State",
-                            value = displayIdValue(
-                                profile.state
-                            )
-                        ),
-                        DetailItem(
-                            label = "City",
-                            value = displayIdValue(
-                                profile.city
-                            )
-                        ),
-                        DetailItem(
-                            label = "Mother Tongue",
-                            value = profile.mother_tongue
-                                .orEmpty()
-                                .ifBlank { "Not specified" }
-                        ),
-                        DetailItem(
-                            label = "WhatsApp",
-                            value = profile.whatsapp_number
-                                .orEmpty()
-                                .ifBlank { "Not specified" },
-                            icon = Icons.Outlined.Phone
-                        )
+                    listOf(
+                        DetailItem("Birth Place", profile.birth_place.orEmpty().ifBlank { "Not specified" }, Icons.Outlined.LocationOn),
+                        DetailItem("Country", displayIdValue(profile.country)),
+                        DetailItem("State", displayIdValue(profile.state)),
+                        DetailItem("City", displayIdValue(profile.city)),
+                        DetailItem("Mother Tongue", profile.mother_tongue.orEmpty().ifBlank { "Not specified" }),
+                        DetailItem("WhatsApp", profile.whatsapp_number.orEmpty().ifBlank { "Not specified" }, Icons.Outlined.Phone)
                     )
                 )
             }
+            Spacer(Modifier.height(14.dp))
 
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            // =====================================================
-            // ABOUT ME
-            // =====================================================
-
-            AboutMeCard(
-                about = profile.about_me
-            )
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            // =====================================================
-            // PROFILE STATUS
-            // =====================================================
-
-            ProfileStatusCard(
-                profile = profile
-            )
-
-            Spacer(
-                modifier = Modifier.height(18.dp)
-            )
-
-            // =====================================================
-            // PRIVACY MESSAGE
-            // =====================================================
+            AboutMeCard(profile.about_me)
+            Spacer(Modifier.height(14.dp))
+            ProfileStatusCard(profile)
+            Spacer(Modifier.height(18.dp))
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = 6.dp
-                    ),
+                modifier = Modifier.padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-
                 Box(
-                    modifier = Modifier
+                    Modifier
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(
-                            BhaktMaroonLight
-                        ),
+                        .background(colorResource(R.color.bhaktmilan_cream)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Lock,
-                        contentDescription = null,
-                        tint = BhaktMaroon,
-                        modifier = Modifier.size(16.dp)
-                    )
+                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = colorResource(R.color.bhaktmilan_burgundy), modifier = Modifier.size(16.dp))
                 }
-
-                Spacer(
-                    modifier = Modifier.width(10.dp)
-                )
-
+                Spacer(Modifier.width(10.dp))
                 Text(
-                    text = "Your profile information is kept secure and private.",
-                    color = TextMuted,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp
+                    "Your privacy matters, your data is in safe hands.",
+                    color = colorResource(R.color.bhaktmilan_text_muted),
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp
                 )
             }
         }
     }
 }
 
-// =================================================================
-// HERO PROFILE CARD
-// =================================================================
-
 @Composable
-private fun ProfileHeroCard(
-    profile: ProfileDetail
-) {
-
+private fun ProfileHeroCard(profile: ProfileDetail) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 1.dp
-        )
+        Modifier.fillMaxWidth().padding(top = 7.dp),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_burgundy_dark)),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
-
         Column(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .background(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            colorResource(R.color.bhaktmilan_burgundy_dark),
+                            colorResource(R.color.bhaktmilan_burgundy),
+                            colorResource(R.color.bhaktmilan_burgundy_dark)
+                        )
+                    ),
+                    shape = RoundedCornerShape(28.dp)
+                )
+                .padding(horizontal = 22.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
-            // Profile photo
-
             Box(
-                modifier = Modifier
-                    .size(112.dp)
+                Modifier
+                    .size(118.dp)
                     .clip(CircleShape)
-                    .background(
-                        BhaktMaroonLight
-                    )
-                    .border(
-                        width = 3.dp,
-                        color = PremiumGold,
-                        shape = CircleShape
-                    ),
+                    .background(colorResource(R.color.bhaktmilan_cream))
+                    .border(3.dp, colorResource(R.color.bhaktmilan_gold), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-
                 if (!profile.profile_photo.isNullOrBlank()) {
-
                     AsyncImage(
-                        model = profile.profile_photo,
+                        model = ProfilePhotoUtils.resolveUrl(profile.profile_photo),
                         contentDescription = "Profile photo",
-                        modifier = Modifier
-                            .size(106.dp)
-                            .clip(CircleShape),
+                        modifier = Modifier.size(112.dp).clip(CircleShape),
                         contentScale = ContentScale.Crop
                     )
-
                 } else {
-
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = null,
-                        tint = BhaktMaroon,
-                        modifier = Modifier.size(48.dp)
-                    )
+                    Icon(Icons.Outlined.Person, contentDescription = null, tint = colorResource(R.color.bhaktmilan_burgundy), modifier = Modifier.size(48.dp))
                 }
             }
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
+            Spacer(Modifier.height(14.dp))
             Text(
-                text = profile.full_name
-                    .orEmpty()
-                    .ifBlank { "Your Profile" },
-                color = TextPrimary,
+                profile.full_name.orEmpty().ifBlank { "Your Profile" },
+                color = colorResource(R.color.bhaktmilan_surface),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily.Serif,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-
-            Spacer(
-                modifier = Modifier.height(6.dp)
-            )
-
-            val headline = buildHeadline(
-                profile = profile
-            )
-
+            Spacer(Modifier.height(6.dp))
+            val headline = buildHeadline(profile)
             if (headline.isNotBlank()) {
                 Text(
-                    text = headline,
-                    color = TextSecondary,
-                    fontSize = 13.sp,
+                    headline,
+                    color = colorResource(R.color.bhaktmilan_surface).copy(alpha = 0.82f),
+                    fontSize = 12.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-
-            Spacer(
-                modifier = Modifier.height(12.dp)
-            )
-
+            Spacer(Modifier.height(13.dp))
             Row(
-                horizontalArrangement = Arrangement.spacedBy(
-                    8.dp
-                )
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-
-                if (profile.age != null) {
-                    ProfilePill(
-                        text = "${profile.age} years"
-                    )
-                }
-
-                if (!profile.sampraday.isNullOrBlank()) {
-                    ProfilePill(
-                        text = profile.sampraday
-                    )
-                }
-
-                ProfilePill(
-                    text = if (profile.is_active == true) {
-                        "Active"
-                    } else {
-                        "Profile"
-                    },
-                    isGold = profile.is_active == true
-                )
+                if (profile.age != null) ProfilePill("${profile.age} years")
+                if (!profile.sampraday.isNullOrBlank()) ProfilePill(profile.sampraday)
+                ProfilePill(if (profile.is_active == true) "Active" else "Profile", isGold = profile.is_active == true)
             }
         }
     }
 }
-
-// =================================================================
-// SECTION CARD
-// =================================================================
 
 @Composable
 private fun DetailSectionCard(
@@ -668,610 +310,219 @@ private fun DetailSectionCard(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     content: @Composable () -> Unit
 ) {
-
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        Modifier
+            .fillMaxWidth()
+            .border(1.dp, colorResource(R.color.bhaktmilan_border).copy(alpha = 0.75f), RoundedCornerShape(22.dp)),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_surface)),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(18.dp)
-        ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 19.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(
-                            RoundedCornerShape(12.dp)
-                        )
-                        .background(
-                            BhaktMaroonLight
-                        ),
+                    Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(colorResource(R.color.bhaktmilan_gold_soft)),
                     contentAlignment = Alignment.Center
                 ) {
-
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = BhaktMaroon,
-                        modifier = Modifier.size(21.dp)
-                    )
+                    Icon(icon, contentDescription = null, tint = colorResource(R.color.bhaktmilan_burgundy_dark), modifier = Modifier.size(22.dp))
                 }
-
-                Spacer(
-                    modifier = Modifier.width(12.dp)
-                )
-
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-
-                    Text(
-                        text = title,
-                        color = TextPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(2.dp)
-                    )
-
-                    Text(
-                        text = subtitle,
-                        color = TextMuted,
-                        fontSize = 11.sp
-                    )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = colorResource(R.color.bhaktmilan_text), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(3.dp))
+                    Text(subtitle, color = colorResource(R.color.bhaktmilan_text_muted), fontSize = 11.sp)
                 }
             }
-
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
-
+            Spacer(Modifier.height(15.dp))
             content()
         }
     }
 }
 
-// =================================================================
-// DETAIL GRID
-// =================================================================
-
 @Composable
-private fun DetailGrid(
-    items: List<DetailItem>
-) {
-
-    Column(
-        verticalArrangement = Arrangement.spacedBy(
-            12.dp
-        )
-    ) {
-
+private fun DetailGrid(items: List<DetailItem>) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items.chunked(2).forEach { rowItems ->
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(
-                    10.dp
-                )
-            ) {
-
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 rowItems.forEach { item ->
-
-                    DetailValueBox(
-                        item = item,
-                        modifier = Modifier.weight(1f)
-                    )
+                    DetailValueBox(item, Modifier.weight(1f))
                 }
-
-                if (rowItems.size == 1) {
-                    Spacer(
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                if (rowItems.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
 }
 
-// =================================================================
-// VALUE BOX
-// =================================================================
-
 @Composable
-private fun DetailValueBox(
-    item: DetailItem,
-    modifier: Modifier = Modifier
-) {
-
+private fun DetailValueBox(item: DetailItem, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .wrapContentHeight()
-            .clip(
-                RoundedCornerShape(14.dp)
-            )
-            .background(
-                if (item.highlight) {
-                    PremiumGoldLight
-                } else {
-                    AppBackground
-                }
-            )
+        modifier
+            .clip(RoundedCornerShape(13.dp))
+            .background(if (item.highlight) colorResource(R.color.bhaktmilan_gold_soft) else colorResource(R.color.bhaktmilan_cream))
             .border(
-                width = 1.dp,
-                color = if (item.highlight) {
-                    PremiumGold.copy(alpha = 0.35f)
-                } else {
-                    DividerColor
-                },
-                shape = RoundedCornerShape(14.dp)
+                1.dp,
+                if (item.highlight) colorResource(R.color.bhaktmilan_gold).copy(alpha = 0.45f) else colorResource(R.color.bhaktmilan_divider_soft),
+                RoundedCornerShape(13.dp)
             )
-            .padding(
-                horizontal = 13.dp,
-                vertical = 11.dp
-            )
+            .padding(horizontal = 13.dp, vertical = 13.dp)
     ) {
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (item.icon != null) {
-
-                Icon(
-                    imageVector = item.icon,
-                    contentDescription = null,
-                    tint = BhaktMaroon,
-                    modifier = Modifier.size(15.dp)
-                )
-
-                Spacer(
-                    modifier = Modifier.width(5.dp)
-                )
+                Icon(item.icon, contentDescription = null, tint = colorResource(R.color.bhaktmilan_burgundy), modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(5.dp))
             }
-
-            Text(
-                text = item.label,
-                color = TextMuted,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Text(item.label, color = colorResource(R.color.bhaktmilan_text_muted), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-
-        Spacer(
-            modifier = Modifier.height(5.dp)
-        )
-
+        Spacer(Modifier.height(5.dp))
         Text(
-            text = item.value,
-            color = if (item.highlight) {
-                TextOnGold
-            } else {
-                TextPrimary
-            },
+            item.value,
+            color = if (item.highlight) colorResource(R.color.bhaktmilan_text_on_gold) else colorResource(R.color.bhaktmilan_text),
             fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            lineHeight = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 17.sp,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis
         )
     }
 }
 
-// =================================================================
-// FAMILY NAME ROW
-// =================================================================
-
 @Composable
-private fun FamilyNameRow(
-    label: String,
-    value: String
-) {
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
+private fun FamilyNameRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(
-                    BhaktMaroonLight
-                ),
+            Modifier.size(38.dp).clip(CircleShape).background(colorResource(R.color.bhaktmilan_cream)),
             contentAlignment = Alignment.Center
         ) {
-
-            Icon(
-                imageVector = Icons.Outlined.Person,
-                contentDescription = null,
-                tint = BhaktMaroon,
-                modifier = Modifier.size(18.dp)
-            )
+            Icon(Icons.Outlined.Person, contentDescription = null, tint = colorResource(R.color.bhaktmilan_burgundy), modifier = Modifier.size(18.dp))
         }
-
-        Spacer(
-            modifier = Modifier.width(11.dp)
-        )
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-
-            Text(
-                text = label,
-                color = TextMuted,
-                fontSize = 10.sp
-            )
-
-            Spacer(
-                modifier = Modifier.height(2.dp)
-            )
-
-            Text(
-                text = value,
-                color = TextPrimary,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium
-            )
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Text(label, color = colorResource(R.color.bhaktmilan_text_muted), fontSize = 11.sp)
+            Spacer(Modifier.height(2.dp))
+            Text(value, color = colorResource(R.color.bhaktmilan_text), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
-// =================================================================
-// SIBLING STATS
-// =================================================================
-
 @Composable
-private fun SiblingStatsRow(
-    title: String,
-    married: Int,
-    unmarried: Int
-) {
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        Text(
-            text = title,
-            color = TextPrimary,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f)
-        )
-
-        MiniStatChip(
-            label = "Married",
-            value = married
-        )
-
-        Spacer(
-            modifier = Modifier.width(8.dp)
-        )
-
-        MiniStatChip(
-            label = "Unmarried",
-            value = unmarried
-        )
+private fun SiblingStatsRow(title: String, married: Int, unmarried: Int) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = colorResource(R.color.bhaktmilan_text), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        MiniStatChip("Married", married)
+        Spacer(Modifier.width(7.dp))
+        MiniStatChip("Unmarried", unmarried)
     }
 }
 
 @Composable
-private fun MiniStatChip(
-    label: String,
-    value: Int
-) {
-
+private fun MiniStatChip(label: String, value: Int) {
     Row(
-        modifier = Modifier
-            .clip(
-                RoundedCornerShape(10.dp)
-            )
-            .background(
-                AppBackground
-            )
-            .border(
-                width = 1.dp,
-                color = DividerColor,
-                shape = RoundedCornerShape(10.dp)
-            )
-            .padding(
-                horizontal = 9.dp,
-                vertical = 6.dp
-            ),
+        Modifier.clip(RoundedCornerShape(10.dp)).background(colorResource(R.color.bhaktmilan_cream))
+            .border(1.dp, colorResource(R.color.bhaktmilan_divider_soft), RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-
-        Text(
-            text = value.toString(),
-            color = BhaktMaroon,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(
-            modifier = Modifier.width(4.dp)
-        )
-
-        Text(
-            text = label,
-            color = TextMuted,
-            fontSize = 9.sp
-        )
+        Text(value.toString(), color = colorResource(R.color.bhaktmilan_burgundy), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(4.dp))
+        Text(label, color = colorResource(R.color.bhaktmilan_text_muted), fontSize = 9.sp)
     }
 }
 
-// =================================================================
-// ABOUT ME
-// =================================================================
-
 @Composable
-private fun AboutMeCard(
-    about: String?
-) {
-
+private fun AboutMeCard(about: String?) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_surface)),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(18.dp)
-        ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 19.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(
-                            RoundedCornerShape(12.dp)
-                        )
-                        .background(
-                            BhaktMaroonLight
-                        ),
+                    Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(colorResource(R.color.bhaktmilan_gold_soft)),
                     contentAlignment = Alignment.Center
                 ) {
-
-                    Icon(
-                        imageVector = Icons.Outlined.MenuBook,
-                        contentDescription = null,
-                        tint = BhaktMaroon,
-                        modifier = Modifier.size(21.dp)
-                    )
+                    Icon(Icons.Outlined.MenuBook, contentDescription = null, tint = colorResource(R.color.bhaktmilan_burgundy_dark), modifier = Modifier.size(22.dp))
                 }
-
-                Spacer(
-                    modifier = Modifier.width(12.dp)
-                )
-
+                Spacer(Modifier.width(12.dp))
                 Column {
-
-                    Text(
-                        text = "About Me",
-                        color = TextPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-
-                    Text(
-                        text = "A little about yourself",
-                        color = TextMuted,
-                        fontSize = 11.sp
-                    )
+                    Text("About Me", color = colorResource(R.color.bhaktmilan_text), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("A little about yourself", color = colorResource(R.color.bhaktmilan_text_muted), fontSize = 11.sp)
                 }
             }
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
+            Spacer(Modifier.height(13.dp))
             Text(
-                text = about
-                    .orEmpty()
-                    .ifBlank {
-                        "No introduction has been added yet."
-                    },
-                color = if (about.isNullOrBlank()) {
-                    TextMuted
-                } else {
-                    TextSecondary
-                },
+                about.orEmpty().ifBlank { "No introduction has been added yet." },
+                color = if (about.isNullOrBlank()) colorResource(R.color.bhaktmilan_text_muted) else colorResource(R.color.bhaktmilan_text_secondary),
                 fontSize = 13.sp,
-                lineHeight = 21.sp
+                lineHeight = 22.sp
             )
         }
     }
 }
 
-// =================================================================
-// STATUS CARD
-// =================================================================
-
 @Composable
-private fun ProfileStatusCard(
-    profile: ProfileDetail
-) {
-
+private fun ProfileStatusCard(profile: ProfileDetail) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(19.dp),
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_surface)),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(18.dp)
-        ) {
-
-            Text(
-                text = "Profile Status",
-                color = TextPrimary,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(
-                    10.dp
-                )
-            ) {
-
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 19.dp)) {
+            Text("Profile Status", color = colorResource(R.color.bhaktmilan_text), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(13.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 StatusPill(
-                    title = "Active",
-                    value = if (profile.is_active == true) {
-                        "Yes"
-                    } else {
-                        "No"
-                    },
-                    active = profile.is_active == true
+                    "Active",
+                    if (profile.is_active == true) "Yes" else "No",
+                    profile.is_active == true,
+                    Modifier.weight(1f)
                 )
-
                 StatusPill(
-                    title = "Status",
-                    value = profile.status
-                        .orEmpty()
-                        .ifBlank { "Not specified" },
-                    active = false
+                    "Status",
+                    profile.status.orEmpty().ifBlank { "Not specified" },
+                    false,
+                    Modifier.weight(1f)
                 )
             }
         }
     }
 }
 
-// =================================================================
-// STATUS PILL
-// =================================================================
-
 @Composable
-private fun StatusPill(
-    title: String,
-    value: String,
-    active: Boolean
-) {
-
+private fun StatusPill(title: String, value: String, active: Boolean, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
-            .clip(
-                RoundedCornerShape(14.dp)
-            )
-            .background(
-                if (active) {
-                    BhaktMaroonLight
-                } else {
-                    AppBackground
-                }
-            )
-            .padding(
-                horizontal = 12.dp,
-                vertical = 10.dp
-            )
+        modifier
+            .clip(RoundedCornerShape(13.dp))
+            .background(if (active) colorResource(R.color.bhaktmilan_cream) else colorResource(R.color.bhaktmilan_cream))
+            .border(1.dp, if (active) colorResource(R.color.bhaktmilan_burgundy).copy(alpha = 0.18f) else colorResource(R.color.bhaktmilan_divider_soft), RoundedCornerShape(13.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-
-        Text(
-            text = title,
-            color = TextMuted,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Medium
-        )
-
-        Spacer(
-            modifier = Modifier.height(4.dp)
-        )
-
-        Text(
-            text = value,
-            color = if (active) {
-                BhaktMaroonDark
-            } else {
-                TextPrimary
-            },
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold
-        )
+        Text(title, color = colorResource(R.color.bhaktmilan_text_muted), fontSize = 9.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(4.dp))
+        Text(value, color = if (active) colorResource(R.color.bhaktmilan_burgundy_dark) else colorResource(R.color.bhaktmilan_text), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
-// =================================================================
-// PROFILE PILL
-// =================================================================
-
 @Composable
-private fun ProfilePill(
-    text: String,
-    isGold: Boolean = false
-) {
-
+private fun ProfilePill(text: String, isGold: Boolean = false) {
     Box(
-        modifier = Modifier
-            .clip(
-                RoundedCornerShape(50.dp)
-            )
-            .background(
-                if (isGold) {
-                    PremiumGoldLight
-                } else {
-                    BhaktMaroonLight
-                }
-            )
-            .padding(
-                horizontal = 11.dp,
-                vertical = 6.dp
-            )
+        Modifier
+            .clip(RoundedCornerShape(50.dp))
+            .background(if (isGold) colorResource(R.color.bhaktmilan_gold_soft) else colorResource(R.color.bhaktmilan_cream))
+            .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
-
         Text(
-            text = text,
-            color = if (isGold) {
-                TextOnGold
-            } else {
-                BhaktMaroon
-            },
+            text,
+            color = if (isGold) colorResource(R.color.bhaktmilan_text_on_gold) else colorResource(R.color.bhaktmilan_burgundy),
             fontSize = 10.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
     }
 }
-
-// =================================================================
-// DATA MODELS
-// =================================================================
 
 private data class DetailItem(
     val label: String,
@@ -1280,45 +531,18 @@ private data class DetailItem(
     val highlight: Boolean = false
 )
 
-// =================================================================
-// HELPERS
-// =================================================================
-
-private fun yesNoValue(
-    value: Boolean?
-): String {
-    return when (value) {
-        true -> "Yes"
-        false -> "No"
-        null -> "Not specified"
-    }
+private fun yesNoValue(value: Boolean?): String = when (value) {
+    true -> "Yes"
+    false -> "No"
+    null -> "Not specified"
 }
 
-private fun displayIdValue(
-    value: Int?
-): String {
-    return value?.toString() ?: "Not specified"
-}
+private fun displayIdValue(value: Int?): String = value?.toString() ?: "Not specified"
 
-private fun buildHeadline(
-    profile: ProfileDetail
-): String {
-
+private fun buildHeadline(profile: ProfileDetail): String {
     val parts = mutableListOf<String>()
-
-    profile.age?.let {
-        parts.add("$it years")
-    }
-
-    if (!profile.education.isNullOrBlank()) {
-        parts.add(profile.education)
-    }
-
-    if (!profile.occupation.isNullOrBlank()) {
-        parts.add(profile.occupation)
-    }
-
-    return parts.joinToString(
-        separator = " • "
-    )
+    profile.age?.let { parts.add("$it years") }
+    if (!profile.education.isNullOrBlank()) parts.add(profile.education)
+    if (!profile.occupation.isNullOrBlank()) parts.add(profile.occupation)
+    return parts.joinToString(" • ")
 }

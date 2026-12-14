@@ -20,36 +20,26 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import com.infravo.bhaktmilan.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonDark
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.DividerColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.PremiumGoldLight
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
-
 @Composable
 fun PrivacySecurityScreen(
     onBack: () -> Unit
@@ -57,341 +47,244 @@ fun PrivacySecurityScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
-
-        // =========================================================
-        // TOP BAR
-        // =========================================================
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 10.dp,
-                    vertical = 8.dp
-                ),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.size(42.dp)
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(colorResource(R.color.bhaktmilan_surface))
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = "Back",
-                    tint = TextPrimary
+                    tint = colorResource(R.color.bhaktmilan_burgundy_dark)
                 )
             }
 
-            Column(
-                modifier = Modifier.padding(start = 2.dp)
-            ) {
-
+            Column(modifier = Modifier.padding(start = 12.dp)) {
                 Text(
                     text = "Privacy & Security",
-                    color = TextPrimary,
+                    color = colorResource(R.color.bhaktmilan_text),
                     fontSize = 21.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
-
                 Text(
                     text = "Your privacy matters to us",
-                    color = TextMuted,
+                    color = colorResource(R.color.bhaktmilan_text_muted),
                     fontSize = 12.sp
                 )
             }
         }
 
-        // =========================================================
-        // CONTENT
-        // =========================================================
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(
-                    rememberScrollState()
-                )
-                .padding(
-                    horizontal = 16.dp,
-                    vertical = 8.dp
-                )
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp)
                 .padding(bottom = 30.dp)
         ) {
-
-            // =====================================================
-            // TRUST HERO
-            // =====================================================
-
             TrustHeroCard()
-
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
-
-            // =====================================================
-            // PRIVACY MESSAGE
-            // =====================================================
-
+            Spacer(Modifier.height(16.dp))
             PrivacyMessageCard()
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            // =====================================================
-            // OUR COMMITMENT
-            // =====================================================
-
+            Spacer(Modifier.height(13.dp))
             CommitmentCard()
-
-            Spacer(
-                modifier = Modifier.height(14.dp)
-            )
-
-            // =====================================================
-            // TRUST FOOTER
-            // =====================================================
-
+            Spacer(Modifier.height(14.dp))
             TrustFooter()
         }
     }
 }
 
-// =================================================================
-// TRUST HERO CARD
-// =================================================================
-
 @Composable
 private fun TrustHeroCard() {
-
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
+        shape = RoundedCornerShape(25.dp),
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_burgundy_dark)),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 22.dp,
-                    vertical = 24.dp
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
+        Box(Modifier.fillMaxWidth()) {
             Box(
+                Modifier
+                    .size(145.dp)
+                    .align(Alignment.TopEnd)
+                    .background(colorResource(R.color.bhaktmilan_burgundy).copy(alpha = 0.55f), CircleShape)
+            )
+            Column(
                 modifier = Modifier
-                    .size(72.dp)
-                    .clip(CircleShape)
-                    .background(
-                        PremiumGoldLight
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = PremiumGold.copy(
-                            alpha = 0.45f
-                        ),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp, vertical = 25.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Box(
+                    Modifier
+                        .size(72.dp)
+                        .clip(CircleShape)
+                        .background(colorResource(R.color.bhaktmilan_gold).copy(alpha = 0.15f))
+                        .border(1.dp, colorResource(R.color.bhaktmilan_gold).copy(alpha = 0.6f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Outlined.VerifiedUser,
+                        contentDescription = null,
+                        tint = colorResource(R.color.bhaktmilan_gold),
+                        modifier = Modifier.size(34.dp)
+                    )
+                }
 
-                Icon(
-                    imageVector = Icons.Outlined.VerifiedUser,
-                    contentDescription = null,
-                    tint = PremiumGold,
-                    modifier = Modifier.size(34.dp)
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    "Your Privacy Matters",
+                    color = colorResource(R.color.bhaktmilan_surface),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.Serif,
+                    textAlign = TextAlign.Center
                 )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Trust is the foundation of every meaningful relationship.",
+                    color = colorResource(R.color.bhaktmilan_surface).copy(alpha = 0.84f),
+                    fontSize = 12.sp,
+                    lineHeight = 19.sp,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(15.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(23.dp).height(1.dp).background(colorResource(R.color.bhaktmilan_gold)))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "TRUST • RESPECT • PRIVACY",
+                        color = colorResource(R.color.bhaktmilan_gold),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.width(23.dp).height(1.dp).background(colorResource(R.color.bhaktmilan_gold)))
+                }
             }
-
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
-
-            Text(
-                text = "Your Privacy Matters",
-                color = TextPrimary,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.SemiBold,
-                fontFamily = FontFamily.Serif,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(
-                modifier = Modifier.height(8.dp)
-            )
-
-            Text(
-                text = "Trust is the foundation of every meaningful relationship.",
-                color = TextSecondary,
-                fontSize = 13.sp,
-                lineHeight = 20.sp,
-                textAlign = TextAlign.Center
-            )
         }
     }
 }
-
-// =================================================================
-// PRIVACY MESSAGE CARD
-// =================================================================
 
 @Composable
 private fun PrivacyMessageCard() {
-
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().border(1.dp, colorResource(R.color.bhaktmilan_divider_soft).copy(alpha = 0.7f), RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_surface)),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(19.dp)
-        ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                IconContainer(
-                    icon = Icons.Outlined.Lock
-                )
-
-                Spacer(
-                    modifier = Modifier.width(12.dp)
-                )
-
+        Column(Modifier.padding(19.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconContainer(Icons.Outlined.Lock)
+                Spacer(Modifier.width(12.dp))
                 Column {
-
                     Text(
-                        text = "Your data is in safe hands.",
-                        color = TextPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
+                        "Your data is in safe hands.",
+                        color = colorResource(R.color.bhaktmilan_text),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
                     )
-
-                    Spacer(
-                        modifier = Modifier.height(3.dp)
-                    )
-
+                    Spacer(Modifier.height(3.dp))
                     Text(
-                        text = "We respect your privacy.",
-                        color = BhaktMaroon,
+                        "We respect your privacy.",
+                        color = colorResource(R.color.bhaktmilan_burgundy),
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
 
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
-
+            Spacer(Modifier.height(15.dp))
             Text(
-                text = "At Bhakt Milan, your personal information is handled with care. We take appropriate measures to help keep your information secure and to provide you with a safe and comfortable experience.",
-                color = TextSecondary,
-                fontSize = 13.sp,
-                lineHeight = 21.sp
+                "At Bhakt Milan, your personal information is handled with care. We take appropriate measures to help keep your information secure and to provide you with a safe and comfortable experience.",
+                color = colorResource(R.color.bhaktmilan_text_secondary),
+                fontSize = 12.sp,
+                lineHeight = 20.sp
             )
-
-            Spacer(
-                modifier = Modifier.height(12.dp)
-            )
-
+            Spacer(Modifier.height(11.dp))
             Text(
-                text = "Your information is used to provide and improve your Bhakt Milan experience and is not meant to be shared carelessly.",
-                color = TextSecondary,
-                fontSize = 13.sp,
-                lineHeight = 21.sp
+                "Your information is used to provide and improve your Bhakt Milan experience and is not meant to be shared carelessly.",
+                color = colorResource(R.color.bhaktmilan_text_secondary),
+                fontSize = 12.sp,
+                lineHeight = 20.sp
             )
+            Spacer(Modifier.height(14.dp))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(colorResource(R.color.bhaktmilan_gold_soft))
+                    .padding(horizontal = 12.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Outlined.CheckCircle,
+                    contentDescription = null,
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
+                    modifier = Modifier.size(17.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Your privacy matters, your data is in safe hands.",
+                    color = colorResource(R.color.bhaktmilan_burgundy_dark),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 16.sp
+                )
+            }
         }
     }
 }
 
-// =================================================================
-// COMMITMENT CARD
-// =================================================================
-
 @Composable
 private fun CommitmentCard() {
-
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().border(1.dp, colorResource(R.color.bhaktmilan_divider_soft).copy(alpha = 0.7f), RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        )
+        colors = CardDefaults.cardColors(containerColor = colorResource(R.color.bhaktmilan_surface)),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
-
-        Column(
-            modifier = Modifier.padding(19.dp)
-        ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                IconContainer(
-                    icon = Icons.Outlined.Security,
-                    gold = true
-                )
-
-                Spacer(
-                    modifier = Modifier.width(12.dp)
-                )
-
+        Column(Modifier.padding(19.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconContainer(Icons.Outlined.Security, gold = true)
+                Spacer(Modifier.width(12.dp))
                 Column {
-
                     Text(
-                        text = "Our Commitment",
-                        color = TextPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
+                        "Our Commitment",
+                        color = colorResource(R.color.bhaktmilan_text),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
                     )
-
+                    Spacer(Modifier.height(3.dp))
                     Text(
-                        text = "Built around trust and respect",
-                        color = TextMuted,
-                        fontSize = 11.sp
+                        "Built around trust and respect",
+                        color = colorResource(R.color.bhaktmilan_text_muted),
+                        fontSize = 10.sp
                     )
                 }
             }
 
-            Spacer(
-                modifier = Modifier.height(17.dp)
-            )
-
+            Spacer(Modifier.height(17.dp))
             CommitmentRow(
                 title = "Privacy comes first",
                 description = "We treat your personal information with care."
             )
-
             CommitmentDivider()
-
             CommitmentRow(
                 title = "Respect for your information",
                 description = "Your information is handled thoughtfully."
             )
-
             CommitmentDivider()
-
             CommitmentRow(
                 title = "A trusted experience",
                 description = "We aim to make every connection feel comfortable and meaningful."
@@ -400,61 +293,38 @@ private fun CommitmentCard() {
     }
 }
 
-// =================================================================
-// COMMITMENT ROW
-// =================================================================
-
 @Composable
 private fun CommitmentRow(
     title: String,
     description: String
 ) {
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top
-    ) {
-
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Box(
-            modifier = Modifier
-                .size(28.dp)
+            Modifier
+                .size(29.dp)
                 .clip(CircleShape)
-                .background(
-                    BhaktMaroonLight
-                ),
+                .background(colorResource(R.color.bhaktmilan_cream)),
             contentAlignment = Alignment.Center
         ) {
-
             Icon(
-                imageVector = Icons.Outlined.CheckCircle,
+                Icons.Outlined.CheckCircle,
                 contentDescription = null,
-                tint = BhaktMaroon,
+                tint = colorResource(R.color.bhaktmilan_burgundy),
                 modifier = Modifier.size(16.dp)
             )
         }
-
-        Spacer(
-            modifier = Modifier.width(11.dp)
-        )
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
             Text(
-                text = title,
-                color = TextPrimary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold
+                title,
+                color = colorResource(R.color.bhaktmilan_text),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
             )
-
-            Spacer(
-                modifier = Modifier.height(3.dp)
-            )
-
+            Spacer(Modifier.height(4.dp))
             Text(
-                text = description,
-                color = TextSecondary,
+                description,
+                color = colorResource(R.color.bhaktmilan_text_secondary),
                 fontSize = 11.sp,
                 lineHeight = 17.sp
             )
@@ -462,118 +332,65 @@ private fun CommitmentRow(
     }
 }
 
-// =================================================================
-// COMMITMENT DIVIDER
-// =================================================================
-
 @Composable
 private fun CommitmentDivider() {
-
-    Spacer(
-        modifier = Modifier.height(13.dp)
-    )
-
-    androidx.compose.material3.HorizontalDivider(
-        color = DividerColor
-    )
-
-    Spacer(
-        modifier = Modifier.height(13.dp)
-    )
+    Spacer(Modifier.height(13.dp))
+    HorizontalDivider(color = colorResource(R.color.bhaktmilan_divider_soft))
+    Spacer(Modifier.height(13.dp))
 }
-
-// =================================================================
-// ICON CONTAINER
-// =================================================================
 
 @Composable
 private fun IconContainer(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     gold: Boolean = false
 ) {
-
     Box(
-        modifier = Modifier
-            .size(42.dp)
-            .clip(
-                RoundedCornerShape(12.dp)
-            )
-            .background(
-                if (gold) {
-                    PremiumGoldLight
-                } else {
-                    BhaktMaroonLight
-                }
-            ),
+        Modifier
+            .size(43.dp)
+            .clip(RoundedCornerShape(13.dp))
+            .background(if (gold) colorResource(R.color.bhaktmilan_gold_soft) else colorResource(R.color.bhaktmilan_cream)),
         contentAlignment = Alignment.Center
     ) {
-
         Icon(
-            imageVector = icon,
+            icon,
             contentDescription = null,
-            tint = if (gold) {
-                PremiumGold
-            } else {
-                BhaktMaroon
-            },
+            tint = if (gold) colorResource(R.color.bhaktmilan_gold) else colorResource(R.color.bhaktmilan_burgundy),
             modifier = Modifier.size(21.dp)
         )
     }
 }
 
-// =================================================================
-// TRUST FOOTER
-// =================================================================
-
 @Composable
 private fun TrustFooter() {
-
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = 8.dp,
-                vertical = 8.dp
-            ),
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         Box(
-            modifier = Modifier
+            Modifier
                 .size(46.dp)
                 .clip(CircleShape)
-                .background(
-                    BhaktMaroonLight
-                ),
+                .background(colorResource(R.color.bhaktmilan_cream)),
             contentAlignment = Alignment.Center
         ) {
-
             Icon(
-                imageVector = Icons.Outlined.FavoriteBorder,
+                Icons.Outlined.VerifiedUser,
                 contentDescription = null,
-                tint = BhaktMaroon,
+                tint = colorResource(R.color.bhaktmilan_burgundy),
                 modifier = Modifier.size(21.dp)
             )
         }
-
-        Spacer(
-            modifier = Modifier.height(10.dp)
-        )
-
+        Spacer(Modifier.height(10.dp))
         Text(
-            text = "Your trust is important to us.",
-            color = BhaktMaroonDark,
+            "Your trust is important to us.",
+            color = colorResource(R.color.bhaktmilan_burgundy_dark),
             fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.Bold
         )
-
-        Spacer(
-            modifier = Modifier.height(4.dp)
-        )
-
+        Spacer(Modifier.height(4.dp))
         Text(
-            text = "Built on Trust • Designed for Meaningful Connections",
-            color = TextMuted,
+            "Built on Trust • Designed for Meaningful Connections",
+            color = colorResource(R.color.bhaktmilan_text_muted),
             fontSize = 10.sp,
             textAlign = TextAlign.Center
         )

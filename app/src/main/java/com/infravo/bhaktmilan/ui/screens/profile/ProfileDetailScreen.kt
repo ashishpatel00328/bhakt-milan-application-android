@@ -1,5 +1,7 @@
 package com.infravo.bhaktmilan.ui.screens.profile
 
+import androidx.compose.ui.res.colorResource
+import com.infravo.bhaktmilan.R
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -50,17 +52,6 @@ import com.infravo.bhaktmilan.data.remote.cache.LocationCache
 import com.infravo.bhaktmilan.data.remote.cache.MastersCache
 import com.infravo.bhaktmilan.ui.screens.interactions.SendInterestDialog
 import com.infravo.bhaktmilan.ui.screens.premium.PremiumGate
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.DividerColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.PremiumGoldLight
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
 import com.infravo.bhaktmilan.ui.viewmodel.InteractionViewModel
 import com.infravo.bhaktmilan.ui.viewmodel.PremiumViewModel
 import com.infravo.bhaktmilan.ui.viewmodel.ProfileDetailViewModel
@@ -210,7 +201,7 @@ fun ProfileDetailScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
 
         when {
@@ -227,7 +218,7 @@ fun ProfileDetailScreen(
                 ) {
 
                     CircularProgressIndicator(
-                        color = BhaktMaroon
+                        color = colorResource(R.color.bhaktmilan_burgundy)
                     )
                 }
             }
@@ -274,7 +265,7 @@ fun ProfileDetailScreen(
                                 Text(
                                     text = profile.about_me.orEmpty(),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary,
+                                    color = colorResource(R.color.bhaktmilan_text_secondary),
                                     lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
                                 )
                             }
@@ -640,7 +631,7 @@ fun ProfileDetailScreen(
                                     .padding(horizontal = 16.dp),
                             style =
                                 MaterialTheme.typography.labelSmall,
-                            color = TextMuted
+                            color = colorResource(R.color.bhaktmilan_text_muted)
                         )
 
                         Spacer(
@@ -653,7 +644,7 @@ fun ProfileDetailScreen(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
-                            .background(SurfaceBackground)
+                            .background(colorResource(R.color.bhaktmilan_surface))
                             .padding(horizontal = 20.dp, vertical = 12.dp)
                     ) {
                         PremiumGate(
@@ -725,11 +716,11 @@ fun ProfileDetailScreen(
                                     colors =
                                         ButtonDefaults.buttonColors(
                                             containerColor =
-                                                BhaktMaroon,
+                                                colorResource(R.color.bhaktmilan_burgundy),
                                             contentColor =
-                                                SurfaceBackground,
+                                                colorResource(R.color.bhaktmilan_surface),
                                             disabledContainerColor =
-                                                BhaktMaroon
+                                                colorResource(R.color.bhaktmilan_burgundy)
                                                     .copy(
                                                         alpha = 0.45f
                                                     )
@@ -748,7 +739,7 @@ fun ProfileDetailScreen(
                                                     21.dp
                                                 ),
                                             color =
-                                                SurfaceBackground,
+                                                colorResource(R.color.bhaktmilan_surface),
                                             strokeWidth = 2.dp
                                         )
 
@@ -843,12 +834,12 @@ fun ProfileDetailScreen(
                         colors =
                             CardDefaults.cardColors(
                                 containerColor =
-                                    SurfaceBackground
+                                    colorResource(R.color.bhaktmilan_surface)
                             ),
                         border =
                             BorderStroke(
                                 1.dp,
-                                DividerColor
+                                colorResource(R.color.bhaktmilan_divider_soft)
                             )
                     ) {
 
@@ -865,7 +856,7 @@ fun ProfileDetailScreen(
                                 style =
                                     MaterialTheme.typography
                                         .titleMedium,
-                                color = TextPrimary,
+                                color = colorResource(R.color.bhaktmilan_text),
                                 fontWeight =
                                     FontWeight.SemiBold
                             )
@@ -876,7 +867,7 @@ fun ProfileDetailScreen(
                                 style =
                                     MaterialTheme.typography
                                         .bodySmall,
-                                color = TextSecondary
+                                color = colorResource(R.color.bhaktmilan_text_secondary)
                             )
                         }
                     }
@@ -903,7 +894,7 @@ private fun ProfilePhotoBackdrop(
             .fillMaxWidth()
             .height(390.dp)
             .graphicsLayer { alpha = visibleAlpha }
-            .background(BhaktMaroonLight)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
         AsyncImage(
             model = ProfilePhotoUtils.resolveUrl(profile.profile_photo),
@@ -916,7 +907,7 @@ private fun ProfilePhotoBackdrop(
                 .fillMaxWidth()
                 .height(190.dp)
                 .align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3000000))))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, colorResource(R.color.bhaktmilan_text))))
         )
         Box(
             modifier = Modifier
@@ -924,11 +915,11 @@ private fun ProfilePhotoBackdrop(
                 .padding(start = 20.dp, top = 28.dp)
                 .size(48.dp)
                 .clip(CircleShape)
-                .background(Color(0x99000000))
+                .background(colorResource(R.color.bhaktmilan_burgundy_dark))
                 .clickable { backDispatcher?.onBackPressed() },
             contentAlignment = Alignment.Center
         ) {
-            Text("‹", color = Color.White, style = MaterialTheme.typography.headlineLarge)
+            Text("‹", color = colorResource(R.color.bhaktmilan_text_on_primary), style = MaterialTheme.typography.headlineLarge)
         }
     }
 }
@@ -971,7 +962,7 @@ private fun ProfileHeroInfoCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
-            .background(SurfaceBackground)
+            .background(colorResource(R.color.bhaktmilan_surface))
             .padding(horizontal = 20.dp, vertical = 22.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -979,17 +970,17 @@ private fun ProfileHeroInfoCard(
                 text = profile.full_name ?: "Bhakt Milan Member",
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                color = TextPrimary
+                color = colorResource(R.color.bhaktmilan_text)
             )
             if (isOnline == true) {
                 Row(
-                    modifier = Modifier.clip(CircleShape).background(Color(0xFFDDF4E9))
+                    modifier = Modifier.clip(CircleShape).background(colorResource(R.color.bhaktmilan_success_green_light))
                         .padding(horizontal = 13.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF167A54)))
-                    Text("Online", color = Color(0xFF126746), fontWeight = FontWeight.SemiBold,
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(colorResource(R.color.bhaktmilan_success_green)))
+                    Text("Online", color = colorResource(R.color.bhaktmilan_success_green), fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.labelLarge)
                 }
             }
@@ -1001,25 +992,25 @@ private fun ProfileHeroInfoCard(
             if (locationText.isNotBlank()) add(locationText)
         }.joinToString(" · ")
         if (ageLocation.isNotBlank()) {
-            Text("⌖  $ageLocation", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
+            Text("⌖  $ageLocation", style = MaterialTheme.typography.bodyLarge, color = colorResource(R.color.bhaktmilan_text_secondary))
         }
 
         // Last-seen is displayed here for any offline duration, not only the first 20 minutes.
         if (isOnline != true && !relativeLastSeen.isNullOrBlank()) {
             Spacer(Modifier.height(7.dp))
-            Text("Last active · $relativeLastSeen", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            Text("Last active · $relativeLastSeen", style = MaterialTheme.typography.bodyMedium, color = colorResource(R.color.bhaktmilan_text_secondary))
         }
 
         if (!profile.sampraday.isNullOrBlank()) {
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.clip(CircleShape).background(Color(0xFFF9E4E3)).padding(horizontal = 16.dp, vertical = 9.dp)) {
-                Text(profile.sampraday.orEmpty(), color = BhaktMaroon, fontWeight = FontWeight.SemiBold,
+            Box(Modifier.clip(CircleShape).background(colorResource(R.color.bhaktmilan_cream)).padding(horizontal = 16.dp, vertical = 9.dp)) {
+                Text(profile.sampraday.orEmpty(), color = colorResource(R.color.bhaktmilan_burgundy), fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.labelLarge)
             }
         }
         if (!profile.status.isNullOrBlank()) {
             Spacer(Modifier.height(8.dp))
-            Text(profile.status.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            Text(profile.status.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = colorResource(R.color.bhaktmilan_text_secondary))
         }
     }
 }
@@ -1041,9 +1032,9 @@ private fun HeroBadge(
             )
             .background(
                 if (isGold) {
-                    PremiumGoldLight
+                    colorResource(R.color.bhaktmilan_gold_soft)
                 } else {
-                    BhaktMaroonLight
+                    colorResource(R.color.bhaktmilan_cream)
                 }
             )
             .padding(
@@ -1057,9 +1048,9 @@ private fun HeroBadge(
             style =
                 MaterialTheme.typography.labelSmall,
             color = if (isGold) {
-                PremiumGold
+                colorResource(R.color.bhaktmilan_gold)
             } else {
-                BhaktMaroon
+                colorResource(R.color.bhaktmilan_burgundy)
             },
             fontWeight = FontWeight.SemiBold
         )
@@ -1083,11 +1074,11 @@ private fun DetailSectionCard(
             .padding(horizontal = 16.dp),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
+            containerColor = colorResource(R.color.bhaktmilan_surface)
         ),
         border = BorderStroke(
             1.dp,
-            DividerColor
+            colorResource(R.color.bhaktmilan_divider_soft)
         )
     ) {
 
@@ -1103,14 +1094,14 @@ private fun DetailSectionCard(
                     MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
-                color = TextPrimary
+                color = colorResource(R.color.bhaktmilan_text)
             )
 
             Text(
                 text = subtitle,
                 style =
                     MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = colorResource(R.color.bhaktmilan_text_secondary)
             )
 
             Spacer(
@@ -1118,7 +1109,7 @@ private fun DetailSectionCard(
             )
 
             HorizontalDivider(
-                color = DividerColor
+                color = colorResource(R.color.bhaktmilan_divider_soft)
             )
 
             Spacer(
@@ -1197,11 +1188,11 @@ private fun QuickFactCard(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = AppBackground
+            containerColor = colorResource(R.color.bhaktmilan_cream)
         ),
         border = BorderStroke(
             1.dp,
-            DividerColor
+            colorResource(R.color.bhaktmilan_divider_soft)
         )
     ) {
 
@@ -1215,7 +1206,7 @@ private fun QuickFactCard(
                 text = item.label,
                 style =
                     MaterialTheme.typography.labelSmall,
-                color = TextMuted
+                color = colorResource(R.color.bhaktmilan_text_muted)
             )
 
             Text(
@@ -1224,7 +1215,7 @@ private fun QuickFactCard(
                 },
                 style =
                     MaterialTheme.typography.bodyMedium,
-                color = TextPrimary,
+                color = colorResource(R.color.bhaktmilan_text),
                 fontWeight = FontWeight.Medium
             )
         }
@@ -1265,7 +1256,7 @@ private fun InfoRow(
                     ),
                 style =
                     MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = colorResource(R.color.bhaktmilan_text_secondary)
             )
 
             Text(
@@ -1280,12 +1271,12 @@ private fun InfoRow(
                     MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium
                     ),
-                color = TextPrimary
+                color = colorResource(R.color.bhaktmilan_text)
             )
         }
 
         HorizontalDivider(
-            color = DividerColor
+            color = colorResource(R.color.bhaktmilan_divider_soft)
         )
     }
 }

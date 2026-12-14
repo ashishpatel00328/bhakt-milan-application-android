@@ -7,6 +7,7 @@ import com.infravo.bhaktmilan.data.network.NetworkResult
 import com.infravo.bhaktmilan.data.remote.repository.PremiumRepository
 import com.infravo.bhaktmilan.data.remote.response.MySubscription
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -303,8 +304,10 @@ class PremiumViewModel @Inject constructor(
             "selectPlan() -> current isPremium=${currentSubscription?.is_premium}, status=${currentSubscription?.status}"
         )
 
+        // Active users may select another plan. The backend owns the
+        // final decision and may return HTTP 409 for an active subscription.
+        // Pending requests remain blocked to avoid duplicate pending requests.
         if (
-            currentSubscription?.is_premium == true ||
             currentSubscription?.status.equals(
                 "PENDING",
                 ignoreCase = true
@@ -605,6 +608,15 @@ class PremiumViewModel @Inject constructor(
                     }
                 }
 
+            } catch (e: CancellationException) {
+
+                // Preserve coroutine cancellation, but never leave the UI
+                // showing a permanent submitting state.
+                _uiState.value = _uiState.value.copy(
+                    isSubscribing = false
+                )
+                throw e
+
             } catch (e: Exception) {
 
                 Log.e(
@@ -613,7 +625,16 @@ class PremiumViewModel @Inject constructor(
                     e
                 )
 
-                throw e
+                _uiState.value = _uiState.value.copy(
+                    isSubscribing = false,
+                    subscribeSuccess = false,
+                    subscribeResponseMessage = null,
+                    subscribeResponseCode = null,
+                    error = e.localizedMessage
+                        ?: "Unable to complete the premium request. Please try again."
+                )
+
+                logUiState("subscribe -> EXCEPTION STATE")
 
             } finally {
 
@@ -753,9 +774,10 @@ class PremiumViewModel @Inject constructor(
 
         val state = _uiState.value
 
+        // Active subscriptions do not disable plan selection/submission.
+        // The backend responds with 409 for unsupported repeat requests.
         val disabled =
             state.isSubscribing ||
-                    state.subscription?.is_premium == true ||
                     state.subscription?.status.equals(
                         "PENDING",
                         ignoreCase = true
@@ -763,7 +785,7 @@ class PremiumViewModel @Inject constructor(
 
         Log.d(
             TAG,
-            "isPremiumRequestDisabled() -> $disabled | isSubscribing=${state.isSubscribing}, isPremium=${state.subscription?.is_premium}, status=${state.subscription?.status}"
+            "isPremiumRequestDisabled() -> $disabled | isSubscribing=${state.isSubscribing}, status=${state.subscription?.status}"
         )
 
         return disabled

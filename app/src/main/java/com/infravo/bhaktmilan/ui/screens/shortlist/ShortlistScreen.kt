@@ -2,8 +2,6 @@ package com.infravo.bhaktmilan.ui.screens.shortlist
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,48 +16,44 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.infravo.bhaktmilan.R
 import com.infravo.bhaktmilan.data.remote.response.ShortlistedProfile
-import com.infravo.bhaktmilan.ui.theme.AppBackground
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroon
-import com.infravo.bhaktmilan.ui.theme.BhaktMaroonLight
-import com.infravo.bhaktmilan.ui.theme.BorderColor
-import com.infravo.bhaktmilan.ui.theme.PremiumGold
-import com.infravo.bhaktmilan.ui.theme.SurfaceBackground
-import com.infravo.bhaktmilan.ui.theme.TextMuted
-import com.infravo.bhaktmilan.ui.theme.TextPrimary
-import com.infravo.bhaktmilan.ui.theme.TextSecondary
-import com.infravo.bhaktmilan.utils.ProfilePhotoUtils
 import com.infravo.bhaktmilan.ui.viewmodel.InteractionViewModel
+import com.infravo.bhaktmilan.utils.ProfilePhotoUtils
 
 @Composable
 fun ShortlistScreen(
@@ -68,7 +62,6 @@ fun ShortlistScreen(
 ) {
     val interactionState by interactionViewModel.uiState.collectAsState()
 
-    // Load shortlisted profiles when this screen opens.
     LaunchedEffect(Unit) {
         interactionViewModel.loadShortlistedProfiles()
     }
@@ -76,87 +69,143 @@ fun ShortlistScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground)
+            .background(colorResource(R.color.bhaktmilan_cream))
     ) {
-        // HEADER
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(76.dp)
-                .padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Shortlist",
-                color = BhaktMaroon,
-                fontSize = 27.sp,
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        ShortlistHeader(count = interactionState.shortlistedProfiles.size)
 
-        // LOADING
-        if (interactionState.isShortlistLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    color = BhaktMaroon,
-                    strokeWidth = 2.dp
-                )
-            }
-        }
-        // ERROR
-        else if (!interactionState.shortlistError.isNullOrBlank()) {
-            ShortlistError(
+        when {
+            interactionState.isShortlistLoading &&
+                    interactionState.shortlistedProfiles.isEmpty() -> ShortlistLoading()
+
+            !interactionState.shortlistError.isNullOrBlank() &&
+                    interactionState.shortlistedProfiles.isEmpty() -> ShortlistError(
                 message = interactionState.shortlistError
                     ?: "Unable to load shortlisted profiles."
             )
-        }
-        // EMPTY
-        else if (interactionState.shortlistedProfiles.isEmpty()) {
-            EmptyShortlist()
-        }
-        // SHORTLISTED PROFILES
-        else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 14.dp,
-                    end = 14.dp,
-                    top = 8.dp,
-                    bottom = 24.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                items(
-                    items = interactionState.shortlistedProfiles,
-                    key = { it.profile_id }
-                ) { profile ->
-                    ShortlistCard(
-                        profile = profile,
-                        isRemoveLoading =
-                            interactionState.shortlistActionProfileId ==
-                                    profile.profile_id,
-                        onRemoveClick = {
-                            interactionViewModel.removeFromShortlist(
-                                profile.profile_id
-                            )
-                        },
-                        onInterestClick = {
-                            onInterestClick(profile.profile_id)
-                        }
-                    )
+
+            interactionState.shortlistedProfiles.isEmpty() -> EmptyShortlist()
+
+            else -> {
+                if (interactionState.isShortlistLoading) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            color = colorResource(R.color.bhaktmilan_burgundy),
+                            strokeWidth = 2.dp
+                        )
+                        Text(
+                            text = "Updating shortlist",
+                            color = colorResource(R.color.bhaktmilan_text_secondary),
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 14.dp,
+                        end = 14.dp,
+                        top = 8.dp,
+                        bottom = 28.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(
+                        items = interactionState.shortlistedProfiles,
+                        key = { it.profile_id }
+                    ) { profile ->
+                        ShortlistCard(
+                            profile = profile,
+                            isRemoveLoading =
+                                interactionState.shortlistActionProfileId == profile.profile_id,
+                            onRemoveClick = {
+                                interactionViewModel.removeFromShortlist(profile.profile_id)
+                            },
+                            onInterestClick = {
+                                onInterestClick(profile.profile_id)
+                            }
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-// ===============================================================
-// SHORTLIST CARD
-// ===============================================================
+@Composable
+private fun ShortlistHeader(count: Int) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 4.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(colorResource(R.color.bhaktmilan_gold))
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = "Shortlist",
+                    color = colorResource(R.color.bhaktmilan_burgundy),
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.4).sp
+                )
+                Text(
+                    text = "Your saved and preferred profiles",
+                    color = colorResource(R.color.bhaktmilan_text_secondary),
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(colorResource(R.color.bhaktmilan_surface))
+                .padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.FavoriteBorder,
+                contentDescription = null,
+                tint = colorResource(R.color.bhaktmilan_gold),
+                modifier = Modifier.size(21.dp)
+            )
+            Text(
+                text = count.toString(),
+                color = colorResource(R.color.bhaktmilan_burgundy),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Shortlisted Profiles",
+                color = colorResource(R.color.bhaktmilan_text),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
 
 @Composable
 private fun ShortlistCard(
@@ -165,309 +214,324 @@ private fun ShortlistCard(
     onRemoveClick: () -> Unit,
     onInterestClick: () -> Unit
 ) {
+    var showRemoveDialog by remember(profile.profile_id) { mutableStateOf(false) }
+
+    val professionText = when {
+        profile.occupation.isNotBlank() -> profile.occupation
+        profile.education.isNotBlank() -> profile.education
+        else -> ""
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = SurfaceBackground
+            containerColor = colorResource(R.color.bhaktmilan_surface)
         ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = BorderColor
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 1.dp
-        )
+        border = BorderStroke(1.dp, colorResource(R.color.bhaktmilan_border)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 12.dp,
-                    vertical = 12.dp
-                ),
+                .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // PROFILE PHOTO
-            ProfileImage(
+            ShortlistProfileImage(
                 imageUrl = profile.profile_photo.orEmpty(),
                 name = profile.full_name
             )
 
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
-            // PROFILE INFORMATION
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = profile.full_name,
-                    color = TextPrimary,
-                    fontSize = 17.sp,
+                    text = profile.full_name.ifBlank { "BhaktMilan Member" },
+                    color = colorResource(R.color.bhaktmilan_burgundy),
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(modifier = Modifier.height(5.dp))
-
-                // AGE
-                if (profile.age > 0) {
-                    Text(
-                        text = "${profile.age} years",
-                        color = TextPrimary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1
-                    )
+                if (profile.age > 0 || professionText.isNotBlank()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        if (profile.age > 0) {
+                            Text(
+                                text = "${profile.age} yrs",
+                                color = colorResource(R.color.bhaktmilan_text_secondary),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1
+                            )
+                        }
+                        if (profile.age > 0 && professionText.isNotBlank()) {
+                            Text(
+                                text = "•",
+                                color = colorResource(R.color.bhaktmilan_gold),
+                                fontSize = 11.sp
+                            )
+                        }
+                        if (professionText.isNotBlank()) {
+                            Text(
+                                text = professionText,
+                                color = colorResource(R.color.bhaktmilan_text_secondary),
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
 
-                // OCCUPATION / EDUCATION
-                val professionText = when {
-                    profile.occupation.isNotBlank() ->
-                        profile.occupation
-
-                    profile.education.isNotBlank() ->
-                        profile.education
-
-                    else -> ""
-                }
-
-                if (professionText.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(3.dp))
-
-                    Text(
-                        text = professionText,
-                        color = TextSecondary,
-                        fontSize = 13.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                // SAMPRADAYA
                 if (!profile.sampraday.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(3.dp))
-
                     Text(
                         text = profile.sampraday.orEmpty(),
-                        color = TextMuted,
-                        fontSize = 11.sp,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(colorResource(R.color.bhaktmilan_gold_soft))
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        color = colorResource(R.color.bhaktmilan_burgundy),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
-            // RIGHT ACTIONS
             Column(
+                modifier = Modifier.width(112.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                // SHORTLIST STAR / REMOVE
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(BhaktMaroonLight)
-                        .border(
-                            width = 1.dp,
-                            color = PremiumGold.copy(alpha = 0.65f),
-                            shape = CircleShape
-                        )
-                        .clickable(enabled = !isRemoveLoading) {
-                            onRemoveClick()
-                        },
+                    modifier = Modifier.size(36.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isRemoveLoading) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(19.dp),
-                            color = PremiumGold,
+                            modifier = Modifier.size(17.dp),
+                            color = colorResource(R.color.bhaktmilan_burgundy),
                             strokeWidth = 2.dp
                         )
                     } else {
-                        Icon(
-                            imageVector = if (profile.is_shortlisted) {
-                                Icons.Outlined.Star
-                            } else {
-                                Icons.Outlined.StarOutline
-                            },
-                            contentDescription = "Remove from shortlist",
-                            tint = PremiumGold,
-                            modifier = Modifier.size(24.dp)
-                        )
+                        IconButton(
+                            onClick = { showRemoveDialog = true },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(colorResource(R.color.bhaktmilan_gold_soft))
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = "Remove from shortlist",
+                                tint = colorResource(R.color.bhaktmilan_burgundy),
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
                     }
                 }
 
-                // INTEREST BUTTON
-
-                Button(
-                    modifier = Modifier
-                        .width(92.dp)
-                        .height(36.dp),
+                OutlinedButton(
                     onClick = onInterestClick,
                     enabled = !isRemoveLoading,
-                    shape = RoundedCornerShape(50.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = BhaktMaroon,
-                        contentColor = Color.White,
-                        disabledContainerColor = BhaktMaroon.copy(alpha = 0.6f),
-                        disabledContentColor = Color.White
+                    modifier = Modifier
+                        .width(112.dp)
+                        .height(34.dp),
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = colorResource(R.color.bhaktmilan_gold)
                     ),
-                    contentPadding = PaddingValues(horizontal = 8.dp)
+                    colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                        containerColor = colorResource(R.color.bhaktmilan_cream),
+                        contentColor = colorResource(R.color.bhaktmilan_burgundy),
+                        disabledContentColor = colorResource(R.color.bhaktmilan_text_muted)
+                    ),
+                    contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.FavoriteBorder,
-                        contentDescription = "Interest",
-                        tint = Color.White,
-                        modifier = Modifier.size(15.dp)
+                        imageVector = Icons.Outlined.Send,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp)
                     )
-
-                    Spacer(modifier = Modifier.width(4.dp))
-
+                    Spacer(modifier = Modifier.width(5.dp))
                     Text(
-                        text = "Interest",
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold
+                        text = "Send Interest",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                 }
-
             }
         }
     }
+
+    if (showRemoveDialog) {
+        AlertDialog(
+            onDismissRequest = { showRemoveDialog = false },
+            title = {
+                Text(
+                    text = "Remove from shortlist?",
+                    color = colorResource(R.color.bhaktmilan_text),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "This profile will be removed from your saved shortlist.",
+                    color = colorResource(R.color.bhaktmilan_text_secondary)
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRemoveDialog = false
+                        onRemoveClick()
+                    }
+                ) {
+                    Text(
+                        text = "Remove",
+                        color = colorResource(R.color.bhaktmilan_burgundy),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveDialog = false }) {
+                    Text(
+                        text = "Keep",
+                        color = colorResource(R.color.bhaktmilan_text_secondary)
+                    )
+                }
+            },
+            containerColor = colorResource(R.color.bhaktmilan_surface),
+            shape = RoundedCornerShape(22.dp)
+        )
+    }
 }
 
-// ===============================================================
-// PROFILE IMAGE
-// ===============================================================
-
 @Composable
-private fun ProfileImage(
+private fun ShortlistProfileImage(
     imageUrl: String,
     name: String
 ) {
-    val hasImage = imageUrl.isNotBlank()
     val resolvedImageUrl = ProfilePhotoUtils.resolveUrl(imageUrl)
 
     Box(
         modifier = Modifier
-            .size(82.dp)
-            .clip(CircleShape)
-            .background(BhaktMaroonLight),
+            .size(width = 72.dp, height = 86.dp)
+            .clip(RoundedCornerShape(13.dp))
+            .background(colorResource(R.color.bhaktmilan_gold_soft)),
         contentAlignment = Alignment.Center
     ) {
-        if (hasImage && resolvedImageUrl != null) {
+        if (resolvedImageUrl != null) {
             AsyncImage(
                 model = resolvedImageUrl,
                 contentDescription = "$name profile photo",
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(CircleShape),
+                modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
         } else {
             Icon(
                 imageVector = Icons.Outlined.Person,
-                contentDescription = null,
-                tint = BhaktMaroon,
-                modifier = Modifier.size(38.dp)
+                contentDescription = "Profile photo unavailable",
+                tint = colorResource(R.color.bhaktmilan_burgundy),
+                modifier = Modifier.size(30.dp)
             )
         }
     }
 }
 
-// ===============================================================
-// EMPTY STATE
-// ===============================================================
+@Composable
+private fun ShortlistLoading() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(
+            color = colorResource(R.color.bhaktmilan_burgundy),
+            strokeWidth = 2.5.dp
+        )
+    }
+}
 
 @Composable
 private fun EmptyShortlist() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
+            .padding(horizontal = 30.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 modifier = Modifier
-                    .size(88.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(BhaktMaroonLight),
+                    .size(82.dp)
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(colorResource(R.color.bhaktmilan_gold_soft)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.StarOutline,
                     contentDescription = null,
-                    tint = BhaktMaroon,
-                    modifier = Modifier.size(44.dp)
+                    tint = colorResource(R.color.bhaktmilan_burgundy),
+                    modifier = Modifier.size(40.dp)
                 )
             }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
+            Spacer(modifier = Modifier.height(17.dp))
             Text(
-                text = "No Shortlisted Profiles",
-                color = TextPrimary,
-                fontSize = 20.sp,
+                text = "Your shortlist is waiting",
+                color = colorResource(R.color.bhaktmilan_text),
+                fontSize = 19.sp,
                 fontWeight = FontWeight.Bold
             )
-
             Spacer(modifier = Modifier.height(7.dp))
-
             Text(
-                text = "Profiles you shortlist will appear here.",
-                color = TextSecondary,
-                fontSize = 13.sp
+                text = "Save profiles you like and they will appear here for easy access.",
+                color = colorResource(R.color.bhaktmilan_text_secondary),
+                fontSize = 13.sp,
+                lineHeight = 19.sp
             )
         }
     }
 }
 
-// ===============================================================
-// ERROR STATE
-// ===============================================================
-
 @Composable
-private fun ShortlistError(
-    message: String
-) {
+private fun ShortlistError(message: String) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
+            .padding(30.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 imageVector = Icons.Outlined.StarOutline,
                 contentDescription = null,
-                tint = BhaktMaroon,
-                modifier = Modifier.size(44.dp)
+                tint = colorResource(R.color.bhaktmilan_burgundy),
+                modifier = Modifier.size(42.dp)
             )
-
             Spacer(modifier = Modifier.height(14.dp))
-
             Text(
                 text = "Unable to load shortlist",
-                color = TextPrimary,
+                color = colorResource(R.color.bhaktmilan_text),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
-
             Spacer(modifier = Modifier.height(7.dp))
-
             Text(
                 text = message,
-                color = TextSecondary,
+                color = colorResource(R.color.bhaktmilan_text_secondary),
                 fontSize = 13.sp
             )
         }
